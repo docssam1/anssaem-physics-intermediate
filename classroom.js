@@ -62,17 +62,99 @@ const termMenu=(id,t)=>'<label class="chooseTerm">시험 선택　<select id="'+
 function courseHead(title,tools='',round=''){
  return '<div class="head"><div><p class="eyebrow">'+levelName()+(round?' · '+termTitle(round):'')+'</p><h1>'+title+'</h1></div><div class="actions">'+tools+'</div></div>'
 }
-function home(){
- const early=level==='a',current=getRound(),hits=rowsFor().filter(correct).length,seen=rowsFor().filter(x=>mem(x.id).pass!=null).length;
- root.innerHTML=$('home').innerHTML+(Object.keys(DATA).length>1?'<div class="levels">'+Object.entries(DATA).map(([k,r])=>'<button data-do="level:'+k+'" aria-pressed="'+(k===level)+'"><b>'+r.label+'</b><small>'+BOOK[k].length+'문항</small></button>').join('')+'</div>':'')+
- workbench4()+
- '<div class="panels"><section class="panel"></section><section class="panel"></section></div>';
- const title=root.querySelector('.hero h1');title.innerHTML='안쌤의 친절한 <em>물리대회 '+DATA[level].label+'</em>';
- $('heros').textContent=early?'그림에서 단서를 찾고, 왜 그런지 한 걸음씩 알아보자.':level==='b'?'조건을 읽고 식을 세워, 틀린 문제까지 다시 풀자.':'기출로 원리를 확인하고 계산 과정을 살펴보자.';
- root.querySelector('.hero .eyebrow').textContent='한국물리학회  ·  2024–2026  ·  6회  ·  '+BOOK[level].length+'문항';
- document.body.dataset.level=level;
- landing()
+function menu14(home, groups, navigate){
+ const nav=document.getElementById('nav'),bar=nav.parentElement;
+ bar.classList.add('top14');
+ if(!document.getElementById('menu14')){
+  nav.insertAdjacentHTML('beforebegin','<button type="button" id="back14">홈</button><button type="button" id="menu14" aria-controls="nav" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16"/></svg>메뉴</button>');
+  const toggle=document.getElementById('menu14');
+  const set=open=>toggle.setAttribute('aria-expanded',String(open));
+  toggle.onclick=()=>set(toggle.getAttribute('aria-expanded')!=='true');
+  const outside=e=>{if(!toggle.contains(e.target)&&!nav.contains(e.target))set(false)};
+  document.addEventListener('click',outside);
+  document.addEventListener('focusin',outside);
+  document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){set(false);toggle.focus()}
+  });
+ }
+ document.getElementById('back14').hidden=home;
+ document.getElementById('back14').onclick=()=>navigate('home');
+ const toggle=document.getElementById('menu14');
+ toggle.setAttribute('aria-expanded','false');
+ nav.replaceChildren();
+ for(const [label,items] of groups){
+  const group=document.createElement('div');
+  const heading=document.createElement('b');heading.textContent=label;group.append(heading);
+  for(const [key,text] of items){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=text;
+   btn.onclick=()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});navigate(key)};
+   group.append(btn)
+  }
+  nav.append(group)
+ }
 }
+
+function art14(i){
+ const art=[
+ '<g transform="translate(27 0)"><rect x="4" y="12" width="156" height="10" rx="5" fill="#fff"/><path d="M44 23 9 95M73 23v78m29-78v78m29-78v78" fill="none"/><g fill="#7d89ef"><circle cx="5" cy="108" r="15" fill="#ffac49"/><circle cx="73" cy="114" r="14.5"/><circle cx="102" cy="114" r="14.5" fill="#fff"/><circle cx="131" cy="114" r="14.5"/></g><path d="M2 101l-4 4m69 6 3-3m57 3 3-3" stroke="white"/><path d="M13 64Q29 51 28 35M5 59l11-16M36 119l10 1" stroke-dasharray="3 5" fill="none"/></g>',
+ '<g transform="translate(59 21) rotate(-11 48 51)"><rect x="3" y="7" width="101" height="104" rx="8" fill="#ffad71"/><rect width="101" height="104" rx="8" fill="#fffdf9"/><path d="M-4 15H7M-4 35H7M-4 55H7M-4 75H7M-4 95H7"/><path d="M19 60h57M19 78h34" stroke="#91baf2"/><text x="17" y="40" font-family="Georgia,serif" font-size="20" font-style="italic" fill="#362d50" stroke="none">F = ma</text></g><g transform="translate(181 20) rotate(35)"><rect x="0" y="0" width="18" height="86" rx="3" fill="#ffb948"/><path d="M0 12H18V3Q18 0 15 0H3Q0 0 0 3Z" fill="#ff8d98"/><path d="M0 86l9 19 9-19z" fill="#fff5cf"/><path d="M9 100v5"/></g>',
+ '<g transform="rotate(-23 108 75)"><circle cx="108" cy="75" r="46" fill="#9990f5"/><path d="M69 56Q94 74 149 56M64 73Q96 93 152 73M76 103Q110 124 139 104" stroke="#655bb2" fill="none"/><path d="M62 65C4 70 16 96 108 96s105-26 46-31l1 9C189 78 145 85 108 85S27 78 61 74Z" fill="#ffcd62"/><path d="M84 47q10-10 27-10" stroke="white" stroke-width="5" fill="none"/></g><circle cx="40" cy="32" r="10" fill="#ff8b8c"/><circle cx="179" cy="112" r="6" fill="white"/>'
+ ];
+ return '<svg class="chemart" viewBox="0 0 220 148" aria-hidden="true" fill="#fff" stroke="#352f4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="110" cy="74" rx="103" ry="48" transform="rotate(-15 110 74)" stroke="currentColor" fill="none" stroke-dasharray="2 6" stroke-width="1.3" opacity=".55"/>'+art[i]+'<path d="M194 32v14m-7-7h14M23 79v10m-5-5h10"/></svg>'
+}
+
+function physicsMenu14(v){
+ menu14(v==='home',[
+  ['시험과 복습',[['exam','실전 시험'],['quick','기출 채점'],['report','분석지'],['practice','유사문제'],['notes','오답 노트']]],
+  ['강의와 자료',[['lessons14','기출 강의'],['lab','개념 교실'],['dictionary','물리 사전'],['bank','연도·유형별 기출'],['trends14','출제 경향']]]
+ ],key=>go(key));
+ document.body.classList.toggle('home14',v==='home')
+}
+function trends14(){
+ root.replaceChildren(typeTable4())
+}
+function lessons14(){
+ root.innerHTML='<div class="choose14" role="group" aria-label="강의 찾기"><button>회차별</button><button>유형별</button><button>음성·영상</button></div><div class="anchor14"></div>';
+ const anchor=root.querySelector('.anchor14');
+ lectureList(anchor);
+ anchor.remove();
+ const listen=root.querySelector('.listenbar');
+ const record=$('recordings');
+ if(record)record.value=[...record.options].find(o=>o.value.startsWith(getRound()))?.value||record.value;
+ listen.insertAdjacentHTML('beforebegin','<section class="studio5"><div class="teach5"><h2>회차별 기출 강의</h2>'+choosePanel5(getRound())+'</div></section>');
+ bind5();index9();
+ const sections=['.studio5','.academy10','.listenbar'].map(k=>root.querySelector(k));
+ const tabs=[...root.querySelectorAll('.choose14 button')];
+ function show(i){
+  sections.forEach((s,j)=>{s.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))})
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0)
+}
+function home(){
+ root.innerHTML=$('home').innerHTML;
+ const hero=root.querySelector('.hero');
+ hero.querySelector('h1').innerHTML='안쌤의 친절한 <em>물리대회 '+DATA[level].label+'</em>';
+ hero.querySelector('.eyebrow').textContent='한국물리학회　물리대회';
+ hero.querySelector('.actions').remove();$('heros').remove();
+ guideP11();
+ const guide=$('guide11'),toggle=$('route11');
+ hero.querySelector('.heroCopy').append(toggle);
+ guide.querySelector('.prepHead11').remove();
+ toggle.setAttribute('aria-controls','guide11');
+ function open(yes){
+  guide.hidden=!yes;$('steps11').hidden=!yes;toggle.setAttribute('aria-expanded',String(yes));toggle.textContent='과정 안내'
+ }
+ open(toggle.getAttribute('aria-expanded')==='true');
+ toggle.onclick=()=>open(guide.hidden);
+ const cards=[['exam','실전 시험','6회분','문제 풀기와 인쇄'],['lessons14','기출 강의',BOOK[level].length+'문항','3D와 손글씨 풀이'],['lab','개념 교실',lessons5().length+'유형','원리와 확인 퀴즈']];
+ root.insertAdjacentHTML('beforeend','<div class="shelf14"><div class="chembooks">'+cards.map(([key,title,count,hint],i)=>
+  '<button type="button" data-go="'+key+'" class="chembook col'+i+'"><span class="bookcover"><span class="edition">0'+(i+1)+'　·　'+count+'</span><strong>'+title+'</strong>'+art14(i)+'<span class="strap">'+hint+'<b aria-hidden="true">↗</b></span></span></button>').join('')+'</div>'+
+  '<div class="links14"><button data-go="quick">기출 채점</button><i></i><button data-go="notes">오답 노트</button><i></i><button data-go="trends14">출제 경향</button></div>'+
+  '<button id="greeting" hidden></button><p id="helloCaption" hidden></p></div>');
+ if(CAST.hello)bindGreeting8()
+}
+
+
 function exam(){
  const t=getRound(),p=session(t),rs=rowsFor(t);p.at=Math.min(rs.length-1,Math.max(0,p.at||0));
  const x=rs[p.at],a=p.answers[x.n],answered=rs.filter(r=>p.answers[r.n]).length;
@@ -620,14 +702,8 @@ function stage5(id){
 }
 function upgradeView5(){
  if(view==='answers')root.querySelector('.exam .panel:last-child')?.insertAdjacentHTML('beforeend',connections5(indexBook['261'+level+reviewN]));
- if(view!=='home')return;
- const section=root.querySelector('.listenbar');
- const launch=button5('drillround','이 회차 유사문제');
- root.querySelector('.testdesk .desktools').insertAdjacentHTML('beforeend',launch);
- root.querySelector('[data-study=drillround]').onclick=()=>start(rowsFor().map(x=>x.id));
- const rr=$('recordings');if(rr&&[...rr.options].some(o=>o.value.startsWith(getRound())))rr.value=[...rr.options].find(o=>o.value.startsWith(getRound())).value;
- 
- section.insertAdjacentHTML('beforebegin','<section class="studio5"><div class="teach5"><div class="between"><h2>회차별 3D·손글씨 강의</h2><b>'+BOOK[level].length+'문항</b></div>'+choosePanel5(getRound())+'</div><div class="doors5">'+btn('개념 교실 · '+lessons5().length+'유형','lab')+btn('물리 사전 · '+words5().length+'개','dictionary')+button5('model:'+activeModels5()[0].key,'개념·퀴즈 →')+'</div></section>');bind5();index9()
+
+
 }
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-study]');if(!el)return;
@@ -688,7 +764,6 @@ function guideP11(){
 }
 
 function tour10(){
- guideP11();
  const xs=BOOK[level],areas=AREAS.filter(t=>xs.some(x=>x.topic===t)),start=areas.includes('역학')?'역학':areas[0];
  const container=document.createElement('section');
  container.className='academy10';
@@ -699,7 +774,7 @@ function tour10(){
   const x=indexBook[exam.value],q=MOD9[x.id],voice=CAST[x.id];
   container.querySelector('#from10').textContent=fmt(x)+' · '+x.pattern;
   container.querySelector('#title10').textContent=q?.ask||x.title;
-  container.querySelector('#go10').innerHTML=button5('lesson:'+x.id,'3D·손글씨 강의','primary')+button5('read:'+x.id,'기출 보기')+button5('define:'+def9(x),'물리 사전')
+  container.querySelector('#go10').innerHTML=button5('watch:'+x.id,'강의 시작','primary')+button5('read:'+x.id,'기출 보기')+button5('define:'+def9(x),'물리 사전')
  }
  function fillGroup(choose){
   exam.innerHTML=opt9(rows.filter(x=>kind.value===x.pattern),choose);fillItem()
@@ -889,8 +964,8 @@ function go(v,scroll=true){document.body.dataset.level=level;if(v!=='home'){bloc
  if(paperCleanup4){paperCleanup4();paperCleanup4=null}
  stopLab?.();stopLab=null;stopInk();
  root.classList.remove('theater5');view=v;save();$('course').value=level;
- $('nav').innerHTML=Object.entries(label).map(([k,t])=>'<button data-go="'+k+'" '+((k===v||k==='bank'&&['reader','answers'].includes(v)||k==='quick'&&v==='marks'||k==='exam'&&['sheetMode','printing'].includes(v))?'aria-current="page" class="active"':'')+'>'+t+'</button>').join('');
- ({home,exam,sheetMode,printing,quick,report,answers,notes,practice,lab,dictionary,bank,reader,marks})[view]();
+ physicsMenu14(v);
+({home,lessons14,trends14,exam,sheetMode,printing,quick,report,answers,notes,practice,lab,dictionary,bank,reader,marks})[view]();
  extraViews();initView4();upgradeView5();if(!storage)root.insertAdjacentHTML('afterbegin','<p class="note">이 브라우저에서는 기록을 저장할 수 없어.</p>');
  if(scroll)window.scrollTo(0,0)
 }
@@ -955,17 +1030,7 @@ function matrix(){
  return '<tr><th scope="row">'+cell('',k,a,k?termTitle(k):'합계')+'</th>'+groups.map(t=>'<td>'+cell(t,k,a.filter(x=>x.topic===t))+'</td>').join('')+'<td>'+cell('',k,a)+'</td></tr>'};
  return '<div class="matrix"><table><thead><tr><th>연도 · 회차</th>'+groups.map(t=>'<th scope="col">'+cell(t,'',allQ.filter(r=>r.topic===t),t)+'</th>').join('')+'<th>합계</th></tr></thead><tbody>'+TERMS.map(row).join('')+'</tbody><tfoot>'+row('')+'</tfoot></table></div>'
 }
-function landing(){
- const panels=root.querySelector('.panels'),box=panels.querySelector('.panel');
- box.innerHTML='<div class="between"><h2>연도별 출제 분포</h2><b class="eyebrow">'+levelName()+'</b></div><p class="muted">숫자를 누르면 해당 회차와 영역의 문제를 모아 볼 수 있어.</p>'+matrix()+'<p class="small">각 문항을 대표 영역 하나로 분류했어. 단위는 문항 수야.</p>';
- panels.classList.add('guideGrid');lectureList(panels);
- panels.lastElementChild.innerHTML='<h2>영역별로 풀기</h2><p class="muted">2024~2026년 · 총 '+BOOK[level].length+'문항</p>'+areaBars()+arc('전체 기출 보기 →','table::','primary wide');
 
-}
-function areaBars(){
- const qs=BOOK[level];
- return '<div class="chart">'+topics().map(t=>[t,qs.filter(r=>r.topic===t).length]).sort((a,b)=>b[1]-a[1]).map(([t,n])=>'<button data-arc="table::'+t+'"><span>'+t+'</span><span class="barbg"><i style="width:'+n/qs.length*100+'%"></i></span><output>'+n+'문항 · '+Math.round(n/qs.length*100)+'%</output></button>').join('')+'</div>'
-}
 function extraViews(){}
 function pickFilter(field,title,options){
  return '<label>'+title+'<select data-filter="'+field+'">'+options.map(([v,t])=>'<option value="'+v+'" '+(qry[field]===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
@@ -1072,7 +1137,7 @@ function lectureList(panels){
   destroyLecture();if(!movie.src)movie.src=REEL[level];
   box.showModal();clearTalk=finishMovie;playSound8(movie).catch(()=>{})
  };
- }if($('greeting'))bindGreeting8();
+ }if($('greeting'))$('greeting').hidden=true;
  if(pick)$('directListen').onclick=()=>{
   const i=$('recordings').value,x=indexBook[i];clearQ();if(i[3]!==level)return;activeTopic='';reviewN=1;qry.year=part(x.term);qry.round=x.term[2];
   startBook(filtered(),x.n-1,true);if(!CAST[x.id]?.easy)$('speakLesson').click();$('inkboard').scrollIntoView({block:'center'})
@@ -1549,11 +1614,7 @@ document.addEventListener('click',e=>{
 const roundSelect4=(id,t)=>'<select id="'+id+'" aria-label="시험 회차">'+TERMS.map(r=>'<option value="'+r+'" '+(r===t?'selected':'')+'>'+termTitle(r)+' · '+rowsFor(r).length+'문항</option>').join('')+'</select>';
 const paperIcon4='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3m-12-3h12v7H6zM16 11.5h2"/></svg>';
 const printBtn4=(t='')=>btn(paperIcon4+'시험지 인쇄','roundPrint:'+t,'printEntry');
-function workbench4(){
- const term=getRound(),count=rowsFor().filter(r=>session().answers[r.n]).length,graded=result6(term);
- return '<section class="testdesk"><div class="rounds5" aria-label="연도별 기출">'+['26','25','24'].map(y=>'<div><b>20'+y+'년</b>'+['1','2'].map(r=>'<button type="button" data-home5="'+y+r+'" aria-pressed="'+(term===y+r)+'">'+r+'회</button>').join('')+'</div>').join('')+'</div><div class="deskrow"><label for="roundHome">실전 시험</label>'+roundSelect4('roundHome',term)+'<div class="desktools">'+btn('한 문제씩 풀기','exam','primary')+btn('전체 답안 입력','sheetMode','sheetEntry')+printBtn4()+'</div></div>'+
- '<div class="deskfoot"><span>'+ (count?'답안 '+count+'개 저장됨':'종이에 풀고 답만 입력할 수도 있어.')+'</span><div>'+btn('분석지'+(graded.n?' · 정답 '+graded.right+'개':''),'report')+btn('오답 노트 · '+BOOK[level].filter(toReview).length,'notes')+'</div></div></section>';
-}
+
 function examTop4(allMode){
  return '<div class="testdesk inExam"><div class="deskrow"><label for="roundExam">실전 시험</label>'+roundSelect4('roundExam',getRound())+
  '<div class="desktools"><button type="button" data-do="exam" '+(!allMode?'class="primary" aria-current="true"':'')+'>한 문제씩 풀기</button><button type="button" data-do="sheetMode" '+(allMode?'class="primary" aria-current="true"':'class="sheetEntry"')+'>전체 답안 입력</button>'+printBtn4()+'</div></div>'+
@@ -1713,10 +1774,10 @@ function printing(){
  })().catch(()=>{if(active){fail=true;orig.innerHTML='';render()}})
 }
 function initView4(){
- if(view==='home'){
-  root.querySelectorAll('[data-home5]').forEach(b=>b.onclick=()=>{chooseRound(b.dataset.home5);go('home',false)});
-  $('roundHome').onchange=e=>{chooseRound(e.target.value);go('home',false)};
-  const base=root.querySelector('.hero [data-arc="table::"]');if(base&&base.firstChild.nodeType===3)base.firstChild.textContent=base.firstChild.textContent.replace('영역별','유형별');const panels=root.querySelector('.guideGrid');panels.before(typeTable4());panels.remove()
+ if(view==='exam'||view==='sheetMode'){
+  const tools=root.querySelector('.inExam .deskfoot div');
+  tools.insertAdjacentHTML('afterbegin',button5('drillround','유사문제'));
+  tools.querySelector('[data-study=drillround]').onclick=()=>start(rowsFor().map(x=>x.id))
  }else if(view==='bank'){
   const s=root.querySelector('.spread');s.replaceWith(typeFold4())
  }
