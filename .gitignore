@@ -1,0 +1,4 @@
+*.wav
+.env*
+*.tmp
+.DS_Store

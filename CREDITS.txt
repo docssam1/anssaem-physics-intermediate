@@ -1,0 +1,86 @@
+Source: https://github.com/odukecp/Orbital-Simulation/blob/7079219cfe816cad50e057c4ea1c0516f10b77c4/src/utils/physics.js
+License: https://github.com/odukecp/Orbital-Simulation/blob/7079219cfe816cad50e057c4ea1c0516f10b77c4/LICENSE
+Revision: 7079219cfe816cad50e057c4ea1c0516f10b77c4
+Adaptation: radialWavefunction reduced to hydrogen 1s in Bohr-radius units; density used for deterministic spatial sampling of one electron. Added Korean explanations and local Three.js mesh rendering.
+
+MIT License
+
+Copyright (c) 2026 Oskar Herzog
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+D3 Shape — pie angle calculation
+Repository: https://github.com/d3/d3-shape
+Source: https://github.com/d3/d3-shape/blob/48978638595cf677f6e6c0bdf195e132568fca58/src/pie.js
+Revision: 48978638595cf677f6e6c0bdf195e132568fca58
+License source: https://github.com/d3/d3-shape/blob/48978638595cf677f6e6c0bdf195e132568fca58/LICENSE
+Source SHA-256: 5316912248e7e426fd41bab3af62719bada72fb0394a097c6cf251667f053c75
+
+Modifications: Replace module imports with local numeric helpers; keep the
+upstream pie generator in a private closure. Use unsorted values 4.9, 26.8,
+68.3 to construct contiguous 3D cylinder sectors in Three.js. Add a tilted
+display platform and retain the independent expansion comparison.
+
+License (verbatim):
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+
+Three.js r180, https://github.com/mrdoob/three.js/blob/r180/examples/webgl_buffergeometry_drawrange.html
+Blob 3a6f2e8061c36d18c4a6a530e51022c2e542cd28
+Adapted animate() for individual atoms and free electrons in the 2025-2 Q22 ionization and melting comparison. Uses time steps, aspect-specific bounds, finite-radius collisions and separate free-electron speeds.
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+RoundedBoxGeometry from https://github.com/mrdoob/three.js/blob/r180/examples/jsm/geometries/RoundedBoxGeometry.js
+Modified import for local bundling. MIT copyright three.js authors above.
