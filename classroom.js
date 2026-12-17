@@ -248,28 +248,57 @@ function printAnalysis6(d){
  }).join('')+'</tbody></table>').join('')+'</div>'+
  '<div class="foot6">연습용 진단　·　정답률은 채점한 문항 수 기준　·　빈칸은 오답에 포함'+(d.rows.some(x=>x.fixed)?'　·　* 학회 정정 반영':'')+'</div></div>'
 }
+function status16(d){
+ const wrong=d.miss.filter(x=>d.by[x.id].choice>0).length;
+ const unknown=d.miss.length-wrong-d.blank;
+ return '오답 '+wrong+'개 · 빈칸 '+d.blank+'개'+(unknown?' · 미구분 '+unknown+'개':'')+' · 미채점 '+(d.total-d.n)+'개'
+}
+function historyChart16(t){
+ const records=TERMS.map(result6).filter(d=>d.full).sort((a,b)=>a.t.localeCompare(b.t));
+ if(records.length<2)return '';
+ const points=records.map((d,i)=>({d,x:24+i*552/(records.length-1),y:140-d.pct*1.2}));
+ const line=points.map(p=>p.x+','+p.y).join(' ');
+ return '<section class="panel chart16"><h2>회차별 전체 정답률</h2><p class="muted16">전 문항을 채점한 같은 과정의 기록</p>'+
+ '<svg viewBox="0 0 600 160" role="img" aria-label="회차별 정답률 변화">'+
+ [0,50,100].map(v=>'<line x1="24" x2="576" y1="'+(140-v*1.2)+'" y2="'+(140-v*1.2)+'" stroke="#d5dfeb" stroke-dasharray="4 4"/>').join('')+
+ '<polyline points="'+line+'" fill="none" stroke="#2473c1" stroke-width="3" stroke-linejoin="round"/>'+
+ points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="'+(p.d.t===t?'#d65b26':'#2473c1')+'"><title>'+termTitle(p.d.t)+' '+p.d.pct+'%</title></circle>').join('')+'</svg>'+
+ '<div class="historyLabels16">'+points.map(p=>'<div class="'+(p.d.t===t?'current16':'')+'"><span>'+termTitle(p.d.t)+'</span><b>'+p.d.pct+'%</b></div>').join('')+'</div></section>'
+}
+function areaChart16(d){
+ return '<section class="panel chart16"><h2>이번 회차 영역별 정답률</h2><p class="muted16">채점한 문항을 기준으로 계산했어.</p><div class="areaColumns16">'+
+ [...d.areas].sort((a,b)=>['역학','전자기','열물리','파동·빛','현대물리','측정·기타'].indexOf(a.name)-['역학','전자기','열물리','파동·빛','현대물리','측정·기타'].indexOf(b.name)).map(a=>
+ '<div class="areaColumn16"><b>'+(a.n?a.pct+'%':'–')+'</b><div class="track16" aria-hidden="true"><i style="height:'+(a.pct||0)+'%"></i></div><strong>'+escapeText(a.name)+'</strong><small>'+(a.n?a.right+'/'+a.n+' 정답':'미채점')+'</small><small>'+(a.n<a.xs.length?'전체 '+a.xs.length+'개 중 '+a.n+'개 채점':'전체 '+a.xs.length+'개')+'</small></div>').join('')+'</div></section>'
+}
+function printAnalysis16(d){
+ let html=printAnalysis6(d);
+ const a=html.indexOf('<div class="analysisCols6">'),b=html.indexOf('<h2>먼저 복습할 유형',a);
+ if(a>=0&&b>=0)html=html.slice(0,a)+'<div class="printCharts16">'+areaChart16(d)+historyChart16(d.t)+'</div>'+html.slice(b);
+ return html.replace('빈칸은 오답에 포함','빈칸은 오답에 포함 · 답 기록이 없는 오답은 미구분').replace('○ 정답　× 오답　– 미채점','○ 정답　× 오답　빈칸 미응답　– 미채점');
+}
+
 function report(){
  const t=getRound(),d=result6(t),rec=priority6(d);
  const header=courseHead('기출 분석지',d.n?'<button class="primary" data-r6="print">인쇄 · PDF</button>':'');
  const intro=header+'<div class="r6top">'+choose6('diagTerm',t,'분석 회차')+(d.n?'<label class="select6">이름 <input id="learner6" maxlength="14" placeholder="선택 입력" value="'+escapeText(st().student6||'')+'"></label>':'')+'</div>';
  if(!d.n){
-  root.innerHTML=intro+'<section class="panel empty6"><p>채점 후 분석지를 확인할 수 있습니다.</p><div class="actions">'+btn('온라인 테스트','exam','primary')+btn('빠른 채점','quick')+'</div></section>'+gradePanel8(d)+history6(t,true);
+  root.innerHTML=intro+'<section class="panel empty6"><p>채점 후 분석지를 확인할 수 있습니다.</p><div class="actions">'+btn('온라인 테스트','exam','primary')+btn('빠른 채점','quick')+'</div></section>'+gradePanel8(d)+historyChart16(t);
   $('diagTerm').onchange=e=>jump6(e.target.value,'report');return
  }
  const mode={old:'기존 채점 기록',manual:'맞힌 번호 채점',exam:'시험지 답안 채점',partial:'문항별 기록'}[d.mode];
- const summary='<section class="panel overview6"><div><b>'+termTitle(t)+'　·　'+levelName()+'</b><div class="stats">'+d.pct+'% <small>'+d.right+' / '+d.n+'문항 정답</small></div><div class="bar6"><i style="width:'+d.pct+'%"></i></div><p>오답 '+d.miss.length+'개'+(d.blank?' (빈칸 '+d.blank+'개 포함)':'')+'　·　미채점 '+(d.total-d.n)+'개</p><small>'+mode+(d.full?'':' · 채점한 문항만 집계')+(d.date?'　'+d.date:'')+'</small></div>'+forecastBox8(d)+'</section>';
+ const summary='<section class="panel overview6"><div><b>'+termTitle(t)+'　·　'+levelName()+'</b><div class="stats">'+d.pct+'% <small>'+d.right+' / '+d.n+'문항 정답</small></div><div class="bar6"><i style="width:'+d.pct+'%"></i></div><p>'+status16(d)+'</p><small>'+mode+(d.full?'':' · 채점한 문항만 집계')+(d.date?'　'+d.date:'')+'</small></div>'+forecastBox8(d)+'</section>';
  const insights='<div class="tip6"><strong>안쌤의 복습 안내</strong><p>'+advice6(d)+'</p></div>';
- const areas='<section class="panel area6"><h2>영역별 정답률</h2>'+d.areas.map(a=>'<div class="areaRow6"><b>'+a.name+'</b><div class="bar6"><i style="width:'+(a.pct||0)+'%"></i></div><span>'+(a.n?a.right+' / '+a.n+'개　'+a.pct+'%':'미채점')+'</span></div>').join('')+'</section>';
+ const areas=areaChart16(d);
  const focus='<section class="panel priority6"><h2>먼저 복습할 문항</h2><small>다른 회차에서도 틀린 유형, 이번 오답 수, 출제 회차 수 순으로 골랐어.</small>'+
  (rec.length?rec.slice(0,3).map((g,i)=>'<div class="line6"><div><b>'+(i+1)+'. '+escapeText(g.name)+'</b><small>'+numbers6(g.miss)+' · '+badge6(g)+'</small></div>'+button5('lesson:'+g.miss[0].id,'개념 보기')+'</div>').join(''):'<p>채점한 문항에 오답이 없어.</p>')+
  '<div class="actions">'+(d.miss.length?btn('오답 다시 풀기','paperMiss')+btn('오답 유사문제 '+d.miss.length+'개','paperDrill','primary'):'')+btn('오답 노트','notes')+'</div></section>';
  const details='<section class="panel types6"><div class="between"><h2>유형별 분석</h2><span>전체 '+d.types.length+'유형</span></div>'+
  d.types.map(g=>'<details class="weakType"><summary><b>'+escapeText(g.name)+'</b><span>'+(g.n?g.right+' / '+g.n+'개 정답':'미채점')+'</span><em>'+(g.miss.length?'오답 '+numbers6(g.miss):g.n===g.xs.length?'모두 정답':'미채점 '+(g.xs.length-g.n)+'개')+'</em></summary><div class="actions">'+g.xs.map(x=>button5('watch:'+x.id,x.n+'번 판서')).join('')+button5('lesson:'+g.xs[0].id,'개념 보기')+btn('같은 유형 더 풀기','typeSet:'+g.xs[0].id)+'</div></details>').join('')+'</section>';
  const itemsList='<section class="panel list6"><div class="between"><h2>문항별 결과</h2><button type="button" id="onlyMiss6" aria-pressed="false">오답만 보기</button></div>'+d.rows.map(x=>{
-  const a=d.by[x.id],state=!a?'미채점':a.pass?'정답':a.choice===0?'미응답':'오답';
-  return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'3D·판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div></div>'
+  const a=d.by[x.id],state=!a?'미채점':a.pass?'정답':a.choice===0?'빈칸':a.choice==null?'미구분':'오답';
+  return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':a.choice===0?'blank16':a.choice==null?'unknown16':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'3D·판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div></div>'
  }).join('')+'<p id="emptyMiss6" hidden>오답이 없어.</p></section>';
- root.innerHTML='<div class="analysis6">'+intro+summary+gradePanel8(d)+insights+'<div class="duo6">'+areas+focus+'</div>'+history6(t)+details+itemsList+'</div>'+printAnalysis6(d);
+ root.innerHTML='<div class="analysis6 report16">'+intro+summary+gradePanel8(d)+insights+'<div class="duo6">'+areas+focus+'</div>'+historyChart16(t)+details+itemsList+'</div>'+printAnalysis16(d);
  $('diagTerm').onchange=e=>jump6(e.target.value,'report');
  mountGrade8(d);
  $('learner6').oninput=e=>{st().student6=e.target.value;save();$('printedName6').textContent='이름　'+(e.target.value.trim()||'____________')};
