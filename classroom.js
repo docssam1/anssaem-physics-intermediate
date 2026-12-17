@@ -1475,6 +1475,7 @@ function muteSound8(value){
  muted8=value;blocked8=false;
  try{localStorage.setItem(soundKey8,value?'muted':'on')}catch{}
  for(const m of playing8)m.muted=value;
+ const label=$('helloCaption');if(label)label.hidden=value||!label.textContent;
  showSound8();
 }
 function bindGreeting8(){
@@ -1486,7 +1487,8 @@ function bindGreeting8(){
   destroyLecture();
   const audio=new Audio(CAST.hello.file);active=audio;
   blocked8=false;showSound8();
-  cap.textContent=TALK.hello;cap.hidden=false;b.textContent='■ 멈추기';
+  cap.textContent='';cap.hidden=true;
+  audio.onplaying=()=>{if(active===audio&&!audio.muted){cap.textContent=TALK.hello;cap.hidden=false}};
   const stop=()=>{
    audio.pause();audio.onended=null;audio.onerror=null;
    if(active===audio)active=null;
@@ -1497,11 +1499,7 @@ function bindGreeting8(){
   playSound8(audio).catch(error=>{
    if(active!==audio||!b.isConnected)return;
    if(clearTalk===stop)destroyLecture();
-   if(error?.name==='NotAllowedError'){
-    blocked8=true;showSound8();cap.textContent='인사를 들으려면 위쪽 스피커를 눌러 줘.';cap.hidden=false;
-   }else{
-    cap.textContent='인사 음성을 열 수 없어. 다시 눌러 줘.';cap.hidden=false;
-   }
+   blocked8=true;showSound8();cap.hidden=true;cap.textContent='';
   });
  }
  greetingStart8=start;
