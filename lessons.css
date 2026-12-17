@@ -756,3 +756,101 @@ body[data-level] .illustration7 .zoom7{display:block;min-height:32px;font-size:1
 .word5 .moreForce12:not([open])>summary::after{content:'＋'}
 .word5 .moreForce12>summary{padding:.4rem .2rem}
 .moreForce12>p{line-height:1.6;margin:.35rem .2rem}
+
+/* Joined lecture, one playback surface for the model and the writing. */
+body[data-level] #inkboard .combined13{min-width:0;width:100%;padding:clamp(10px,1.5vw,18px);margin:12px 0 0;background:#fff;border:1px solid #dbe5f1;box-shadow:0 8px 28px #23437309;overflow:visible}
+#inkboard .lesson13{min-width:0;scroll-margin-top:10px;--inkline:#e2ebf4;--model-height:clamp(222px,min(25.5vw,37svh),356px)}
+.intro13,.line13,.remote13,.lesson13 .play9,.lesson13 .scrubber{display:flex;align-items:center}
+.intro13,.line13{justify-content:space-between;gap:7px}
+.intro13{padding:0 2px 11px}
+.combined13 .intro13 .teacher7{margin:0;flex-direction:row;gap:12px}
+.intro13 .teacher7 strong{font-size:clamp(19px,2vw,23px);line-height:1.35;word-break:keep-all}
+.intro13 .headshot{width:51px;height:51px;box-shadow:none;background:#eff6ff;border:1px solid #deeafa;border-radius:50%}
+.intro13 .actor{width:95px}
+.intro13 .teacher7 small{font-size:14px;margin-bottom:1px;color:#3363af}
+.intro13 button{white-space:nowrap;font-size:14px;padding:8px 10px}
+.duo13{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:14px;min-width:0;align-items:stretch;scroll-margin-top:6px}
+.model13,.notes13{min-width:0;min-height:0}
+.model13 .scene9.compact9{margin:0;border-radius:16px;grid-template-columns:minmax(0,1fr);border:1px solid #cae1f4;background:#f7fbff}
+.lesson13 .view9 .canvas9{height:var(--model-height)}
+.lesson13 .view9 .drag9{background:#fff;color:#254f85;font-size:12px;border-radius:8px;top:10px}
+.lesson13 .modes9 button{padding:8px 5px;font-size:15px;min-height:40px;background:white;border-radius:10px}
+.lesson13 .modes9 button[aria-pressed=true]{background:#175bca;color:white}
+.lesson13 .controls9{gap:10px;padding:10px 12px 12px;justify-content:start}
+.lesson13 .caption9{font-size:16px;min-height:3em;line-height:1.45;border-left:3px solid #ffa91d;padding:0 0 0 10px;color:#183961}
+.lesson13 .play9{position:absolute;right:8px;top:7px;gap:5px;z-index:2}
+.lesson13 .play9 button{padding:0;width:33px;min-height:33px;border:1px solid #c9dcee;font-size:0;line-height:1;background:#fffffff0;color:#174e9b;box-shadow:0 1px 4px #103c6212;display:grid;place-items:center;border-radius:50%}
+.lesson13 .play9 button::before{font:700 17px/1 Arial,sans-serif;content:'↺'}
+.lesson13 .play9 .pause9::before{content:'Ⅱ';font-size:14px}
+.lesson13 .play9 .pause9[aria-pressed=true]::before{content:'▶';font-size:13px}
+.notes13{position:relative;border:1px solid #e9dbbd;background:#fffef8;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.line13{padding:9px 14px 8px 19px;border-bottom:1px solid #eee1c5;background:#fff7dc}
+.line13 b{color:#614115;font-size:16px;display:flex;gap:8px;align-items:center}
+.line13 b::before{content:'';display:block;height:16px;width:5px;background:linear-gradient(#f58065 16%,#ebaf23 16% 78%,#9b661e 78%);border-radius:2px;transform:rotate(33deg)}
+.line13 button{border:1px solid #e4d1ab;border-radius:9px;font-size:14px;color:#795321;padding:7px 12px;min-height:34px;line-height:1.1;background:#fffefa}
+body[data-level] .combined13 .notes13 .chalk{margin:0;border:0;padding:12px 18px 18px;border-radius:0;overflow:auto;overscroll-behavior:auto;flex:1 1 0;min-height:0;scrollbar-width:thin;scrollbar-color:#d4c89d transparent;font-size:clamp(23px,2.25vw,30px);line-height:1.4;letter-spacing:-.02em;color:#15355a;background:repeating-linear-gradient(transparent 0,transparent calc(1.4em - 1px),#e7ebef calc(1.4em - 1px),#e7ebef 1.4em) local;background-position-y:12px}
+.notes13 .chalk p{padding:0;line-height:1.4;margin:0 0 .21em}
+.notes13 .chalk p:first-child{color:#194f9f}
+.notes13 .chalk .inkanswer{margin-top:.28em}
+.notes13 .chalk .penWord{max-width:100%}
+.notes13 .chalk .mathUnit{max-width:100%;vertical-align:middle}
+.remote13{margin-top:11px;padding:10px 13px;border-radius:13px;background:#f0f5fc;gap:16px;flex-wrap:wrap}
+.lesson13 .remote13 .playbar{margin:0;gap:6px;display:flex;align-items:center}
+.remote13 .playbar button{font-size:15px;padding:8px 12px;min-height:40px;white-space:nowrap}
+.remote13 .playbar button[aria-pressed=false]{color:#1e4482;background:#fff;border:1px solid #cbd9ee}
+.remote13 .playbar button[aria-pressed=true]{color:#fff;background:#1856b8;border-color:#1856b8}
+.remote13 .scrubber{min-width:0;gap:10px;flex:1 0 min(275px,100%);margin:0}
+.remote13 .scrubber output{white-space:nowrap}
+.remote13 .scrubber input{width:0}
+.detail13,.paper13{margin:9px 0;border:1px solid #dce6f0;border-radius:12px;background:#fff}
+.detail13>summary,.paper13>summary{cursor:pointer;color:#29508a;font-size:15px;font-weight:720;padding:12px 15px}
+.detail13[open],.paper13[open]{padding:0 12px 12px}
+.detail13 .illustration7{max-width:650px;margin:10px auto}
+.detail13 .core5{margin-top:4px}
+.theater5 .paper13 .exam{display:block}
+.theater5 .paper13 .exam>section{position:static;max-width:880px;margin:auto}
+.theater5 .paper13 .exam>.side{display:none}
+#explain5 .combined13 .cross5{display:none}
+.combined13 .narration{margin:8px 0}
+#inkboard{scroll-margin:6px}
+@media(min-width:741px) and (max-width:970px){
+ .duo13{gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .lesson13 .caption9{font-size:15px}
+ .lesson13 .remote13{padding:7px;gap:8px}
+ .lesson13 .remote13 .playbar button{font-size:14px;padding:7px 8px}
+ .lesson13 .remote13 .scrubber{flex-basis:210px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:596px){
+ body[data-level] #inkboard .combined13{padding:8px}
+ #inkboard .lesson13{--model-height:clamp(144px,min(50vw,26svh),242px)}
+ .intro13{padding:1px 2px 8px}
+ .combined13 .intro13 .teacher7{gap:8px}
+ .intro13 .headshot{width:39px;height:39px}.intro13 .actor{width:74px}
+ .intro13 .teacher7 small{font-size:12px}.intro13 .teacher7 strong{font-size:17px}
+ .duo13{grid-template-columns:minmax(0,1fr);gap:7px}
+ .lesson13 .controls9{padding:6px 8px 8px;gap:6px}
+ .lesson13 .modes9 button{min-height:35px;font-size:14px;padding:5px 3px}
+ .lesson13 .caption9{font-size:14px;line-height:1.35;min-height:2.7em;padding-left:8px}
+ .lesson13 .view9 .drag9{font-size:11px;top:7px;left:7px;padding:3px 6px}
+ .lesson13 .play9{top:4px;right:5px}
+ .lesson13 .play9 button{width:31px;min-height:31px}
+ .line13{padding:3px 8px 3px 14px}
+ .line13 b{font-size:14px}.line13 button{min-height:31px;padding:5px 10px;font-size:13px}
+ body[data-level] .combined13 .notes13 .chalk{padding:6px 10px 16px;font-size:22px;flex:0 0 clamp(112px,calc(77svh - var(--model-height) - 230px),264px);background-position-y:6px}
+ .lesson13 .remote13{margin-top:7px;gap:1px;padding:5px 6px 0}
+ .lesson13 .remote13 .playbar{display:grid;grid-template-columns:1.14fr .9fr 1fr 64px;gap:4px;width:100%}
+ .lesson13 .remote13 .playbar button,.lesson13 .remote13 .playbar #speed{padding:5px 2px;font-size:13px;min-height:38px;min-width:0;width:100%;text-align:center}
+ .lesson13 .scrubber{width:100%;flex-basis:100%}
+ .lesson13 .scrubber input{min-height:31px}
+ .lesson13 .scrubber output{font-size:12px}
+}
+@media(orientation:landscape) and (min-width:597px) and (max-height:590px){
+ #inkboard .lesson13{--model-height:clamp(130px,calc(100svh - 198px),282px)}
+ .lesson13 .controls9{padding:5px 7px;gap:5px}.lesson13 .caption9{font-size:14px;min-height:2.8em;line-height:1.35}
+ .lesson13 .modes9 button{min-height:32px;font-size:14px;padding:5px}
+ .lesson13 .remote13{gap:7px;padding:5px 6px;margin-top:5px}
+ .lesson13 .remote13 .playbar button{padding:5px;font-size:13px}
+ .lesson13 .scrubber{flex-basis:160px}.lesson13 .scrubber output{font-size:12px}
+}
+@media print{body[data-level] .combined13 .notes13 .chalk{height:auto;overflow:visible;flex:none}.duo13{display:block}.lesson13 .remote13,.lesson13 .play9{display:none}}
+

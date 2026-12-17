@@ -185,7 +185,7 @@ function report(){
  d.types.map(g=>'<details class="weakType"><summary><b>'+escapeText(g.name)+'</b><span>'+(g.n?g.right+' / '+g.n+'개 정답':'미채점')+'</span><em>'+(g.miss.length?'오답 '+numbers6(g.miss):g.n===g.xs.length?'모두 정답':'미채점 '+(g.xs.length-g.n)+'개')+'</em></summary><div class="actions">'+g.xs.map(x=>button5('watch:'+x.id,x.n+'번 판서')).join('')+button5('lesson:'+g.xs[0].id,'개념 보기')+btn('같은 유형 더 풀기','typeSet:'+g.xs[0].id)+'</div></details>').join('')+'</section>';
  const itemsList='<section class="panel list6"><div class="between"><h2>문항별 결과</h2><button type="button" id="onlyMiss6" aria-pressed="false">오답만 보기</button></div>'+d.rows.map(x=>{
   const a=d.by[x.id],state=!a?'미채점':a.pass?'정답':a.choice===0?'미응답':'오답';
-  return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div></div>'
+  return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'3D·판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div></div>'
  }).join('')+'<p id="emptyMiss6" hidden>오답이 없어.</p></section>';
  root.innerHTML='<div class="analysis6">'+intro+summary+gradePanel8(d)+insights+'<div class="duo6">'+areas+focus+'</div>'+history6(t)+details+itemsList+'<div class="actions"><button data-r6="print" class="primary">분석지 인쇄 · PDF 저장</button>'+btn('채점으로','quick')+'</div></div>'+printAnalysis6(d);
  $('diagTerm').onchange=e=>jump6(e.target.value,'report');
@@ -305,7 +305,7 @@ function openId(id,solved){
  const x=indexBook[id];if(!x)return;
  clearQ();qry.year=part(x.term);qry.round=x.term[2];
  startBook(filtered(),x.n-1,solved);
- if(solved)$('inkboard').scrollIntoView({block:'start'})
+ if(solved)focus13()
 }
 function courseClicks(ev){
  const b=ev.target.closest('[data-do]');if(!b||b.disabled)return;
@@ -350,7 +350,7 @@ function answers(){
  if(!list.some(r=>r.n===reviewN))reviewN=list[0].n;
  const r=q(reviewN),i=list.indexOf(r);
  root.innerHTML=pageTitle('기출 해설',btn('오답 노트','notes')+btn('진단으로','firstReport'))+
- '<div class="row" style="margin-bottom:16px"><select id="topic" aria-label="영역 선택">'+['',...byTopic().map(x=>x[0])].map(t=>'<option value="'+t+'" '+(activeTopic===t?'selected':'')+'>'+(t||'전체 영역')+'</option>').join('')+'</select><select style="max-width:100%" id="which" aria-label="문항 선택">'+list.map(x=>'<option value="'+x.n+'" '+(x===r?'selected':'')+'>'+x.n+'번 · '+x.title+'</option>').join('')+'</select></div><div class="exam">'+picture(r)+'<section class="panel"><p class="eyebrow">'+r.topic+' · '+seq(r.n)+'</p><h2>'+r.title+'</h2>'+steps(r.idea,r.work,r.end,numbers[r.answer-1])+'<div class="actions">'+arc('움직이는 판서','jump:261'+level+r.n)+btn('유사문제 풀기','single:'+r.n,'primary')+btn(mem('261'+level+r.n).pin?'노트에 담김':'노트에 담기','pin:'+r.n,'',!!mem('261'+level+r.n).pin)+'</div><div class="between" style="margin-top:20px">'+btn('← 이전','review:'+list[i-1]?.n,'',!i)+btn('다음 →','review:'+list[i+1]?.n,'',i===list.length-1)+'</div></section></div>';
+ '<div class="row" style="margin-bottom:16px"><select id="topic" aria-label="영역 선택">'+['',...byTopic().map(x=>x[0])].map(t=>'<option value="'+t+'" '+(activeTopic===t?'selected':'')+'>'+(t||'전체 영역')+'</option>').join('')+'</select><select style="max-width:100%" id="which" aria-label="문항 선택">'+list.map(x=>'<option value="'+x.n+'" '+(x===r?'selected':'')+'>'+x.n+'번 · '+x.title+'</option>').join('')+'</select></div><div class="exam">'+picture(r)+'<section class="panel"><p class="eyebrow">'+r.topic+' · '+seq(r.n)+'</p><h2>'+r.title+'</h2>'+steps(r.idea,r.work,r.end,numbers[r.answer-1])+'<div class="actions">'+arc('3D·손글씨 강의','jump:261'+level+r.n)+btn('유사문제 풀기','single:'+r.n,'primary')+btn(mem('261'+level+r.n).pin?'노트에 담김':'노트에 담기','pin:'+r.n,'',!!mem('261'+level+r.n).pin)+'</div><div class="between" style="margin-top:20px">'+btn('← 이전','review:'+list[i-1]?.n,'',!i)+btn('다음 →','review:'+list[i+1]?.n,'',i===list.length-1)+'</div></section></div>';
  $('topic').onchange=e=>{activeTopic=e.target.value;answers();upgradeView5()};$('which').onchange=e=>{reviewN=+e.target.value;answers();upgradeView5()}
 }
 
@@ -545,12 +545,12 @@ const button5=(cmd,title,style='')=>'<button type="button" class="'+style+'" dat
 function connections5(x){
  if(!x)return '';
  const d=words5().find(a=>a.pattern===x.pattern);
- return d?'<div class="actions cross5">'+button5('lesson:'+x.id,(find10(x)?'3D로 이해하기':'개념 이해하기'),'primary')+button5('define:'+def9(x),'사전 · '+(MOD9[x.id]?.word||d.name))+'</div>':''
+ return d?'<div class="actions cross5">'+button5('lesson:'+x.id,(find10(x)?'개념·퀴즈':'개념 이해하기'),'primary')+button5('define:'+def9(x),'사전 · '+(MOD9[x.id]?.word||d.name))+'</div>':''
 
 }
 function fromList5(list){
  if(!list.length)return '';
- return '<div class="actions cross5">'+button5('set:'+list.map(x=>x.id).join(','),'관련 기출 '+list.length+'문항')+button5('watch:'+list[0].id,'판서 보기 · '+fmt(list[0]),'primary')+'</div>'
+ return '<div class="actions cross5">'+button5('set:'+list.map(x=>x.id).join(','),'관련 기출 '+list.length+'문항')+button5('watch:'+list[0].id,'3D·손글씨 · '+fmt(list[0]),'primary')+'</div>'
 }
 function modelView5(e){
  const s=e.slider;
@@ -598,7 +598,7 @@ function dictionary(){
 }
 let focusWord5=false;
 function choosePanel5(t,x){
- return '<div class="chooser5"><select id="boardTerm5" aria-label="판서 회차">'+TERMS.map(k=>'<option value="'+k+'" '+(k===t?'selected':'')+'>'+termTitle(k)+'</option>').join('')+'</select><select id="boardN5" aria-label="판서 문항"></select><button class="primary" id="runBoard5">'+(x?'판서 바꾸기':'▶ 움직이는 판서')+'</button></div>'
+ return '<div class="chooser5"><select id="boardTerm5" aria-label="판서 회차">'+TERMS.map(k=>'<option value="'+k+'" '+(k===t?'selected':'')+'>'+termTitle(k)+'</option>').join('')+'</select><select id="boardN5" aria-label="판서 문항"></select><button class="primary" id="runBoard5">'+(x?'강의 바꾸기':'▶ 강의 시작')+'</button></div>'
 }
 function bind5(x){
  const term=$('boardTerm5'),number=$('boardN5');function fill(){number.innerHTML=rowsFor(term.value).map(r=>'<option value="'+r.id+'" '+(r.id===(x?.id||lastBoard5)?'selected':'')+'>'+r.n+'번 · '+escapeText(r.title)+(CAST[r.id]?' · 음성':'')+'</option>').join('')}
@@ -609,13 +609,14 @@ function stage5(id){
  lastBoard5=id;boardTerm5=x.term;openId(id,true);
  root.classList.add('theater5');
  const rs=rowsFor(x.term);
- root.querySelector('.head').outerHTML=courseHead(fmt(x)+' 판서 강의',btn('홈','home')+button5('read:'+x.id,'문제 풀기'));
+ root.querySelector('.head').outerHTML=courseHead(fmt(x)+' 3D·손글씨 강의',btn('홈','home')+button5('read:'+x.id,'문제 풀기'));
  root.querySelector('.exam').insertAdjacentHTML('beforebegin',choosePanel5(x.term,x));
  bind5(x);
- const step='<div class="bar5">'+(x.n>1?button5('watch:'+rs[x.n-2].id,'← 이전 판서'):'')+'<b>'+x.n+' / '+rs.length+'</b>'+(x.n<rs.length?button5('watch:'+rs[x.n].id,'다음 판서 →'):'')+'</div>';
+ const step='<div class="bar5">'+(x.n>1?button5('watch:'+rs[x.n-2].id,'← 이전 강의'):'')+'<b>'+x.n+' / '+rs.length+'</b>'+(x.n<rs.length?button5('watch:'+rs[x.n].id,'다음 강의 →'):'')+'</div>';
  root.querySelector('.inkbox').insertAdjacentHTML('afterbegin',step);
- if(!MOD9[id])($('speakLesson')||$('traceLesson')).click();
- if(MOD9[id])root.querySelector('.teacher7').scrollIntoView({block:'start'});else if(matchMedia('(max-width:850px)').matches)$('inkboard').scrollIntoView({block:'start'});else window.scrollTo(0,0)
+ const paper=document.createElement('details');
+ paper.className='paper13';paper.innerHTML='<summary>기출문제 펼쳐 보기</summary>';
+ const exam=root.querySelector('.exam');exam.before(paper);paper.append(exam);focus13()
 }
 function upgradeView5(){
  if(view==='answers')root.querySelector('.exam .panel:last-child')?.insertAdjacentHTML('beforeend',connections5(indexBook['261'+level+reviewN]));
@@ -626,7 +627,7 @@ function upgradeView5(){
  root.querySelector('[data-study=drillround]').onclick=()=>start(rowsFor().map(x=>x.id));
  const rr=$('recordings');if(rr&&[...rr.options].some(o=>o.value.startsWith(getRound())))rr.value=[...rr.options].find(o=>o.value.startsWith(getRound())).value;
  
- section.insertAdjacentHTML('beforebegin','<section class="studio5"><div class="teach5"><div class="between"><h2>안쌤의 판서 강의</h2><b>'+BOOK[level].length+'문항</b></div>'+choosePanel5(getRound())+'</div><div class="doors5">'+btn('개념 교실 · '+lessons5().length+'유형','lab')+btn('물리 사전 · '+words5().length+'개','dictionary')+button5('model:'+activeModels5()[0].key,'3D로 이해하기 →')+'</div></section>');bind5();index9()
+ section.insertAdjacentHTML('beforebegin','<section class="studio5"><div class="teach5"><div class="between"><h2>회차별 3D·손글씨 강의</h2><b>'+BOOK[level].length+'문항</b></div>'+choosePanel5(getRound())+'</div><div class="doors5">'+btn('개념 교실 · '+lessons5().length+'유형','lab')+btn('물리 사전 · '+words5().length+'개','dictionary')+button5('model:'+activeModels5()[0].key,'개념·퀴즈 →')+'</div></section>');bind5();index9()
 }
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-study]');if(!el)return;
@@ -655,7 +656,7 @@ function guideP11(){
  const points=early?[
   ['기본 개념 익히기','자석에 클립이 붙는 까닭은 무엇일까? 차가운 컵 겉에 물방울이 맺히는 까닭도 설명해 봐.'],
   ['3D로 관찰하기','코일 근처에서 자석을 움직이면 검류계 바늘이 어떻게 움직일까? 자석을 멈췄을 때와 비교해 봐.'],
-  ['기출문제 풀기','기출 시험지 한 회분을 풀고 채점해 봐. 틀린 문제는 안쌤의 판서 강의를 듣고 다음 날 비슷한 문제를 풀어 보자.']
+  ['기출문제 풀기','기출 시험지 한 회분을 풀고 채점해 봐. 틀린 문제는 회차별 3D·손글씨 강의를 듣고 다음 날 비슷한 문제를 풀어 보자.']
  ]:[
   ['기본 개념 익히기','속도와 가속도, 일과 에너지, 전압과 전류를 각각 구분하고 단위를 바르게 쓸 수 있는지 확인해.'],
   ['그래프와 회로도 읽기','속도와 시간의 관계를 나타낸 그래프에서 물체의 변위를 구해 봐. 회로도에서는 서로 병렬로 연결된 저항을 찾아 표시해 봐.'],
@@ -691,14 +692,14 @@ function tour10(){
  const xs=BOOK[level],areas=AREAS.filter(t=>xs.some(x=>x.topic===t)),start=areas.includes('역학')?'역학':areas[0];
  const container=document.createElement('section');
  container.className='academy10';
- container.innerHTML='<div class="academyTitle10"><div><small>안쌤의 기출 강의</small><h2>움직이는 3D로 원리 찾기</h2></div><b>'+xs.length+'문항</b></div><div class="units10" role="group" aria-label="기출 강의 영역">'+areas.map(t=>'<button data-area10="'+t+'" type="button">'+t+' <b>'+xs.filter(x=>x.topic===t).length+'</b></button>').join('')+'</div><div class="pick10"><select aria-label="강의 유형" id="kind10"></select><select aria-label="강의 기출문항" id="exam10"></select></div><div class="open10"><div><small id="from10"></small><strong id="title10"></strong></div><div class="actions" id="go10"></div></div>';
+ container.innerHTML='<div class="academyTitle10"><div><small>안쌤의 기출 강의</small><h2>3D와 손글씨로 풀어 보는 기출문제</h2></div><b>'+xs.length+'문항</b></div><div class="units10" role="group" aria-label="기출 강의 영역">'+areas.map(t=>'<button data-area10="'+t+'" type="button">'+t+' <b>'+xs.filter(x=>x.topic===t).length+'</b></button>').join('')+'</div><div class="pick10"><select aria-label="강의 유형" id="kind10"></select><select aria-label="강의 기출문항" id="exam10"></select></div><div class="open10"><div><small id="from10"></small><strong id="title10"></strong></div><div class="actions" id="go10"></div></div>';
  const kind=container.querySelector('#kind10'),exam=container.querySelector('#exam10');
  let rows;
  function fillItem(){
   const x=indexBook[exam.value],q=MOD9[x.id],voice=CAST[x.id];
   container.querySelector('#from10').textContent=fmt(x)+' · '+x.pattern;
   container.querySelector('#title10').textContent=q?.ask||x.title;
-  container.querySelector('#go10').innerHTML=button5('lesson:'+x.id,'3D 강의','primary')+button5('watch:'+x.id,voice?'음성·판서':'손글씨 판서')+button5('define:'+def9(x),'물리 사전')
+  container.querySelector('#go10').innerHTML=button5('lesson:'+x.id,'3D·손글씨 강의','primary')+button5('read:'+x.id,'기출 보기')+button5('define:'+def9(x),'물리 사전')
  }
  function fillGroup(choose){
   exam.innerHTML=opt9(rows.filter(x=>kind.value===x.pattern),choose);fillItem()
@@ -716,27 +717,109 @@ function tour10(){
  prev.before(container);
  const open=root.querySelector('.shelf9');if(open)open.remove();
 }
-function anchor10(x){
- const d=COURSE10[x.pattern];if(!d||MOD9[x.id])return;
- const f=$('explain5');
- const lesson=button5('lesson:'+x.id,'기출 원리 비교');
- const options=hit5(x.pattern).map(e=>button5('model:'+e.key,e.title+' 조절하기')).join('');
- if(options){
-  f.insertAdjacentHTML('beforebegin','<div class="more10">'+(useLab10?lesson:'')+options+'</div>')
+function pair13(x,panel,clip){
+ const box=panel.querySelector('.inkbox'),q=MOD9[x.id],grab=s=>box.querySelector(s);
+ const tutor=grab('.teacher7'),ask=grab('.ask7'),chalk=grab('.chalk'),play=grab('.playbar'),time=grab('.scrubber');
+ const head=grab('.between'),fig=grab('.illustration7'),note=grab('.quickClue'),instant=grab('[data-arc=instant]');
+ const shell=document.createElement('section');
+ shell.className='lesson13';shell.dataset.question=x.id;shell.setAttribute('aria-label',fmt(x)+' 3D와 손글씨 풀이');
+ shell.innerHTML='<div class="intro13"></div><div class="duo13"><div class="model13"></div><div class="notes13"><div class="line13"><b>안쌤의 손글씨</b></div></div></div><div class="remote13"></div>';
+ box.classList.add('combined13');box.prepend(shell);
+ const model=grab('.model13'),paper=grab('.notes13'),remote=grab('.remote13'),intro=grab('.intro13');
+ if(q){ask.textContent=q.ask;if(note){note.querySelector('b').textContent='기억할 점';note.querySelector('div').innerHTML=formula(q.care)}}
+ tutor.querySelector('small').textContent=fmt(x)+' · '+x.topic;
+ intro.append(tutor);
+ if(view==='reader')intro.append(head.querySelector('[data-arc=hide]'));
+ head.remove();
+ grab('.line13').append(instant);instant.textContent='전체 풀이';
+ paper.append(chalk);chalk.tabIndex=0;chalk.setAttribute('aria-label','손글씨 풀이');
+ const folded=document.createElement('details');folded.className='detail13';
+ folded.innerHTML='<summary>풀이 그림과 단서</summary>';folded.append(ask,fig);if(note)folded.append(note);
+ shell.after(folded);
+ if(view==='lab'){
+   const meta=root.querySelector('.core5');
+   if(meta)panel.after(meta);
+   const force=root.querySelector('.force12');
+   if(force&&!box.contains(force))force.remove();
+   grab('.cross5')?.remove();
  }
- if(useLab10)return;
- f.innerHTML='<div class="main10"></div><div class="why10"><div><b>어디를 볼까?</b><p>'+formula(d.watch)+'</p></div><div><b>이렇게 생각해 봐</b><p>'+formula(d.idea)+'</p>'+(d.eq?'<div class="eq5">'+formula('§'+d.eq+'§')+'</div>':'')+'</div></div>';
- stopLab=scene9(f.querySelector('.main10'),x,false)
-}
-function board10(x,panel){
- const box=panel.querySelector('.inkbox'),ask=box.querySelector('.ask7');
- const detail=document.createElement('details');detail.className='bridge10';detail.innerHTML='<summary>3D로 원리 확인 · '+escapeText(x.pattern)+'</summary><div class="compactMount10"></div><p>'+formula(COURSE10[x.pattern].watch)+'</p>'+button5('lesson:'+x.id,'개념 강의와 확인 문제')+'</div>';
- ask.after(detail);let dispose=null;
- detail.ontoggle=()=>{
-  if(detail.open&&detail.isConnected&&!dispose)dispose=scene9(detail.querySelector('.compactMount10'),x,true)
+ const force=grab('.force12');if(force)folded.append(force);
+ const oldAgain=grab('[data-arc=play]');oldAgain.textContent='처음부터';
+ remote.append(play,time);
+ if(clip){
+   const speak=grab('#speakLesson');speak.textContent='음성·판서';speak.title='안쌤 목소리와 함께 처음부터 재생';
+ }
+ const pen=grab('#traceLesson');pen.textContent='판서만';pen.title='음성 없이 판서와 모형 재생';
+ const dispose=scene9(model,x,true);
+ const host=grab('.canvas9'),scene=grab('.scene9'),tabs=[...scene.querySelectorAll('[data-mode9]')],control=scene.querySelector('input');
+ const pause=grab('.pause9'),reset=grab('.reset9');
+ const follow=grab('.play9');
+ follow.querySelector('span').remove();
+ grab('.view9').append(follow);
+ pause.title='모형만 일시정지 또는 재생';reset.title='모형 처음부터';reset.setAttribute('aria-label','모형 처음부터');
+ grab('.drag9').textContent='3D · 끌어서 회전';
+ const first=Number(['262b12','262a13','262a23'].includes(x.id));
+ let override=false,active=-1,stopped=false,followInk=true,previous=-1;
+ // Start of the line which introduces the second condition, zero-based.
+ const line={ '262a21':1,'262a23':2,'262a24':2,'262a25':2,'261a1':1,'261a5':3,'261a8':2,
+  '261a22':1,'252a22':3,'252a23':1,'251a8':3,'251a9':2,'251a10':2,'251a19':3,
+  '242a2':1,'242a23':1,'252b18':2,'262b12':2,'262a13':2 }[x.id];
+ const byVoice={'262a13':.68,'262b12':.51}[x.id]??(clip?.marks&&line?clip.marks[line-1]/clip.duration:.5);
+ const cost=p=>[...p.querySelectorAll('.writingUnit')].reduce((s,u)=>s+(+u.dataset.cost||1),0);
+ const byPen=line?[...chalk.querySelectorAll('p')].slice(0,line).reduce((s,p)=>s+cost(p),0)/cost(chalk):.5;
+ let ratio=byVoice;
+ function mode(n){
+  if(n===active&&+control.value===n)return;
+  active=n;control.value=n;
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+  control.dispatchEvent(new Event('input'))
+ }
+ function manual(){override=true;delete host.frame13}
+ for(const b of [...tabs,pause,reset])b.addEventListener('click',manual,true);
+ mode(first);
+ const sync=(pos,duration,running,seek=false)=>{
+  if(stopped)return;
+  if(seek){
+   ratio=grab('#speakLesson')?.getAttribute('aria-pressed')==='true'?byVoice:byPen;
+   override=false;followInk=true;
+   if(pause.getAttribute('aria-pressed')==='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pause.click();
+   override=false
+  }
+  if(!override){
+   const second=pos>=ratio;
+   mode(second?1-first:first);
+   const t=duration*(second?pos-ratio:pos);
+   host.frame13={t,running};
+  }
  };
- return ()=>{detail.ontoggle=null;dispose?.()}
+ const followPen=(unit,pos,force=false)=>{
+  if(!unit||stopped||!followInk||(!force&&unit===previous))return;
+  previous=unit;
+  const a=unit.getBoundingClientRect(),b=chalk.getBoundingClientRect();
+  if(pos===0)chalk.scrollTop=0;
+  else if(pos>=.999)chalk.scrollTop=chalk.scrollHeight;
+  else if(a.bottom>b.bottom-10||a.top<b.top)chalk.scrollTop+=a.top-b.top-chalk.clientHeight*.29
+ };
+ chalk.addEventListener('wheel',()=>{followInk=false},{passive:true});
+ chalk.addEventListener('touchmove',()=>{followInk=false},{passive:true});
+ return {sync,followPen,dispose(){stopped=true;dispose()}}
 }
+function focus13(){
+ const panel=$('inkboard')?.querySelector('.lesson13');if(!panel)return;
+ const target=panel.offsetHeight>innerHeight-10?panel.querySelector('.duo13'):panel;
+ target.scrollIntoView({block:'start',behavior:'instant'});
+}
+function attachLesson13(guide){
+ const el=$('explain5'),d=COURSE10[guide.pattern],special=MOD9[guide.id];
+ el.innerHTML='<div id="inkboard"></div>';
+ solutionInk(guide);
+ if(!special&&d){
+  const options=hit5(guide.pattern).map(e=>button5('model:'+e.key,e.title+' 조절하기')).join('');
+  el.insertAdjacentHTML('beforeend','<div class="why10"><div><b>어디를 볼까?</b><p>'+formula(d.watch)+'</p></div><div><b>이렇게 생각해 봐</b><p>'+formula(d.idea)+'</p>'+(d.eq?'<div class="eq5">'+formula('§'+d.eq+'§')+'</div>':'')+'</div></div>'+(options?'<div class="more10">'+options+'</div>':''))
+ }
+}
+
+
 function speaking10(x,panel,clip){
  const main=panel.querySelector('#speakLesson'),pen=panel.querySelector('#traceLesson');
  if(!main||!clip)return;
@@ -752,7 +835,7 @@ const activeModels5=()=>experiments5.filter(e=>lessons5().some(w=>e.pattern.test
 function goConcept5(type,key,from=''){
  const w=lessons5().find(w=>w.pattern===type);if(!w)return;
  currentType5=w.pattern;origin5=from;useLab10=!!key;const variants=hit5(w.pattern);
- model5=variants.find(m=>m.key===key)||variants[0];go('lab')
+ model5=variants.find(m=>m.key===key)||variants[0];go('lab');if(!useLab10)focus13()
 }
 function launchConcept5(e){
  const lesson=lessons5().find(w=>e.pattern.test(w.pattern));if(lesson)goConcept5(lesson.pattern,e.key)
@@ -772,7 +855,7 @@ function lab(){
  force12([w.meaning,q.watch,q.ask,q.explain,guide.work].join(' '))+'<div id="explain5"></div>'+
  '<section class="panel recall5"><div><h3>기출에서 찾을 단서</h3><p>'+formula(q.bridge)+'</p><p class="trap5">'+formula(special?.care||w.care)+'</p></div>'+
  '<div><h3>한 번 확인해 볼까?</h3><p>'+formula(q.check)+'</p><div class="actions">'+q.choices.map((a,i)=>'<button type="button" data-choice5="'+i+'" aria-pressed="false">'+formula(a)+'</button>').join('')+'</div><p id="reply5" role="status"></p></div></section>'+
- '<div class="panel apply5"><div><h3>기출에 적용하기</h3><p>'+fmt(guide)+' · '+escapeText(guide.title)+'</p></div><div class="actions">'+button5('read:'+guide.id,'문제 풀기','primary')+button5('watch:'+guide.id,'움직이는 판서')+button5('define:'+def9(guide),'사전 · '+(special?.word||w.name))+(qs.length>1?button5('set:'+qs.map(x=>x.id).join(','),'이 유형 '+qs.length+'문항'):'')+'</div></div>';
+ '<div class="panel apply5"><div><h3>기출에 적용하기</h3><p>'+fmt(guide)+' · '+escapeText(guide.title)+'</p></div><div class="actions">'+button5('read:'+guide.id,'문제 풀기','primary')+button5('watch:'+guide.id,'회차별 강의')+button5('define:'+def9(guide),'사전 · '+(special?.word||w.name))+(qs.length>1?button5('set:'+qs.map(x=>x.id).join(','),'이 유형 '+qs.length+'문항'):'')+'</div></div>';
  $('domain5').onchange=ev=>goConcept5(list.find(d=>d.topic===ev.target.value).pattern);
  $('type5').onchange=ev=>goConcept5(ev.target.value,null,BOOK[level].find(x=>x.pattern===ev.target.value&&x.topic===guide.topic)?.id);
  $('nextConcept5').onclick=()=>{const group=areas.flatMap(t=>list.filter(d=>d.topic===t));goConcept5(group[(group.indexOf(w)+1)%group.length].pattern)};
@@ -781,8 +864,8 @@ function lab(){
   root.querySelectorAll('[data-choice5]').forEach(v=>v.setAttribute('aria-pressed',String(b===v)));
   $('reply5').className=ok?'yes5':'no5';$('reply5').innerHTML='<b>'+(ok?'맞았어. ':'다시 생각해 보자. ')+'</b>'+formula(q.why)
  });
- match9();bindLesson9(guide);if(special){stopLab=scene9($('explain5'),guide,false)}else if(useLab10&&e){model5=e;modelView5(e);compare5(e);$('explain5').insertAdjacentHTML('beforebegin','<div class="more10">'+button5('lesson:'+guide.id,'기출 원리 비교로 돌아가기')+'</div>')}
- else {useLab10=false;anchor10(guide)}
+ match9();bindLesson9(guide);if(!special&&useLab10&&e){model5=e;modelView5(e);compare5(e);$('explain5').insertAdjacentHTML('beforebegin','<div class="more10">'+button5('lesson:'+guide.id,'기출 원리 비교로 돌아가기')+'</div>')}
+ else {useLab10=false;attachLesson13(guide)}
 }
 function compare5(e){
  const examples={
@@ -802,7 +885,7 @@ function compare5(e){
  root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{c.value=b.dataset.cmp;c.dispatchEvent(new Event('input'));if($('pause5').getAttribute('aria-pressed')==='true')$('pause5').click()});paint()
 }
 
-function go(v,scroll=true){if(v!=='home'){blocked8=false;greetingStart8=null;showSound8()}
+function go(v,scroll=true){document.body.dataset.level=level;if(v!=='home'){blocked8=false;greetingStart8=null;showSound8()}
  if(paperCleanup4){paperCleanup4();paperCleanup4=null}
  stopLab?.();stopLab=null;stopInk();
  root.classList.remove('theater5');view=v;save();$('course').value=level;
@@ -902,7 +985,7 @@ function paintFound(){
  let batch=filtered(),hits=batch.filter(x=>flag(x)==='정답').length,miss=batch.filter(x=>flag(x)==='오답').length;
  $('found').innerHTML='<section class="panel"><div class="between"><div><h2>선택한 기출 <em>'+batch.length+'문항</em></h2><p class="muted">정답 '+hits+' · 오답 '+miss+' · 미채점 '+(batch.length-hits-miss)+'</p></div><div class="actions">'+arc(batch.some(x=>flag(x)!=='미응답')?'이어서 풀기':'선택한 문제 풀기','resume','primary',batch.length?'':'disabled')+arc('오답만 풀기','missOnly','',miss?'':'disabled')+'</div></div>'+
  (batch.length?TERMS.map(k=>{let rows=batch.filter(r=>r.term===k);
- return rows.length?'<div class="termrow"><h3>'+termTitle(k)+' <small>'+rows.length+'문항</small></h3>'+"<div class='termTools'>"+arc(rows.length===rowsFor(k).length?'이 회차 풀기':'선택 문항 풀기','take:'+k)+btn('전체 답안 입력','sheetMode:'+k)+printBtn4(k)+'</div>' +'</div>'+rows.map(x=>'<div class="entry">'+arc('<b>'+seq(x.n)+'</b><span>'+x.topic+'</span><strong>'+x.title+'<span class="entryTitleType">'+escapeText(x.pattern)+'</span></strong><small class="state s'+flag(x)+'">'+(record()[x.id]?.wrote?'✎ ':'')+flag(x)+'</small>','open:'+x.id,'entryQ')+arc(CAST[x.id]?'▶ 음성·판서':'▶ 판서 보기','solve:'+x.id,CAST[x.id]?'miniSolve live':'miniSolve','aria-label="'+fmt(x)+' 손글씨 풀이"')+'</div>').join(''):''}).join(''):'<p class="emptyBook">조건에 맞는 기출이 없어. 다른 연도나 영역을 골라 보자.</p>')+'</section>';
+ return rows.length?'<div class="termrow"><h3>'+termTitle(k)+' <small>'+rows.length+'문항</small></h3>'+"<div class='termTools'>"+arc(rows.length===rowsFor(k).length?'이 회차 풀기':'선택 문항 풀기','take:'+k)+btn('전체 답안 입력','sheetMode:'+k)+printBtn4(k)+'</div>' +'</div>'+rows.map(x=>'<div class="entry">'+arc('<b>'+seq(x.n)+'</b><span>'+x.topic+'</span><strong>'+x.title+'<span class="entryTitleType">'+escapeText(x.pattern)+'</span></strong><small class="state s'+flag(x)+'">'+(record()[x.id]?.wrote?'✎ ':'')+flag(x)+'</small>','open:'+x.id,'entryQ')+arc(CAST[x.id]?'▶ 3D·손글씨':'▶ 3D·손글씨','solve:'+x.id,CAST[x.id]?'miniSolve live':'miniSolve','aria-label="'+fmt(x)+' 손글씨 풀이"')+'</div>').join(''):''}).join(''):'<p class="emptyBook">조건에 맞는 기출이 없어. 다른 연도나 영역을 골라 보자.</p>')+'</section>';
 }
 function startBook(arr,idx=0,solution=false){
  if(!arr.length){alert('선택한 문항이 없어. 조건을 바꿔 줘.');return}
@@ -965,8 +1048,8 @@ function reader(){
  root.innerHTML=archiveTop(descr,arc('목록으로','return')+arc(h.pin?'보관 취소':'노트에 보관','pin')+arc('맞은 번호만 채점','markTrack'))+
  '<div class="between strip"><span><b>'+x.topic+'</b>　'+x.title+'</span><span>'+ (at+1)+' / '+track.length+'</span></div>'+
  '<div class="exam"><section class="panel"><div class="between"><small>'+levelName()+' · '+descr+'</small><div class="actions"><a target="_blank" rel="noopener" href="https://kphe.kps.or.kr/board/board_detail/'+SOURCES[x.term]+'">학회 원문 ↗</a>'+btn('확대','zoom')+'</div></div><div id="pic" class="picScroll bookPaper" tabindex="0"><img class="questionPic" src="'+PICS[x.img]+'" alt="'+descr+' 시험 문제"></div></section>'+
- '<div class="side"><section class="panel bookPick"><div class="between"><h2>내 답</h2><span class="small">'+(pass==null?'답을 고른 뒤 채점':pass?'정답':'오답')+'</span></div><div class="pick" style="grid-template-columns:repeat('+x.count+',1fr)">'+[...numbers.slice(0,x.count)].map((s,i)=>arc(s,'choose:'+(i+1),'','aria-pressed="'+(a===i+1)+'"')).join('')+'</div><div class="actions">'+arc('채점','check','primary',a?'':'disabled')+arc('움직이는 판서','show')+arc('다시 풀기','again')+'</div><div id="response" aria-live="polite"></div><div class="between turnpage">'+arc('← 이전','prev','',at?'':'disabled')+arc(at===track.length-1?'결과 보기':'다음 →','next')+'</div>'+connections5(x)+'</section><div id="inkboard"></div></div></div>';
- if(shown)solutionInk(x);else feedback(x)
+ '<div class="side"><section class="panel bookPick"><div class="between"><h2>내 답</h2><span class="small">'+(pass==null?'답을 고른 뒤 채점':pass?'정답':'오답')+'</span></div><div class="pick" style="grid-template-columns:repeat('+x.count+',1fr)">'+[...numbers.slice(0,x.count)].map((s,i)=>arc(s,'choose:'+(i+1),'','aria-pressed="'+(a===i+1)+'"')).join('')+'</div><div class="actions">'+arc('채점','check','primary',a?'':'disabled')+arc('3D·손글씨 강의','show')+arc('다시 풀기','again')+'</div><div id="response" aria-live="polite"></div><div class="between turnpage">'+arc('← 이전','prev','',at?'':'disabled')+arc(at===track.length-1?'결과 보기':'다음 →','next')+'</div>'+connections5(x)+'</section><div id="inkboard"></div></div></div>';
+ root.querySelector('.exam').after($('inkboard'));if(shown)solutionInk(x);else feedback(x)
 }
 function feedback(x){
  const h=mem(x.id);$('response').innerHTML=h.draft||h.pass==null?'':'<p class="gradeText '+(h.pass?'ok':'no')+'">'+(h.pass?'맞았어.':'다시 살펴보자.')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 학회 정정 반영':'')+'</p>'
@@ -1161,7 +1244,7 @@ const def9=x=>MOD9[x.id]?'기출 '+MOD9[x.id].word:x.pattern;
 const has9=p=>BOOK[level].some(x=>x.pattern===p&&MOD9[x.id]);
 const opt9=(xs,id)=>xs.map(x=>'<option value="'+x.id+'" '+(id===x.id?'selected':'')+'>'+escapeText(label9(x))+'</option>').join('');
 function source9(x){
- return button5('lesson:'+x.id,MOD9[x.id]?'3D 개념 보기':'개념 보기','primary')+button5('define:'+def9(x),'물리 사전')+button5('watch:'+x.id,'손글씨 판서')
+ return button5('lesson:'+x.id,MOD9[x.id]?'개념·퀴즈':'개념 보기','primary')+button5('define:'+def9(x),'물리 사전')+button5('watch:'+x.id,'손글씨 판서')
 }
 function browse9(){
  const xs=specialRows9();
@@ -1179,18 +1262,18 @@ function index9(){
  function paint(){
   const x=indexBook[item.value],e=panel.querySelector('.routes9');
   if(!x)return;
-  e.innerHTML='<span>'+escapeText(x.pattern)+'</span>'+button5('lesson:'+x.id,'3D 개념 보기')+button5('define:'+def9(x),'물리 사전')
+  e.innerHTML='<span>'+escapeText(x.pattern)+'</span>'+button5('lesson:'+x.id,'개념·퀴즈')+button5('define:'+def9(x),'물리 사전')
  }
  $('boardTerm5').addEventListener('change',paint);item.addEventListener('change',paint);paint();
  tour10()
 }
 function forWord9(qs){
  if(!qs.length)return '';
- return '<div class="linked9"><b>이 개념과 연결된 기출</b>'+qs.map(x=>'<div><span>'+escapeText(label9(x))+'</span><div>'+button5('lesson:'+x.id,find10(x)?'3D 개념':'개념')+button5('watch:'+x.id,'판서')+'</div></div>').join('')+'</div>'
+ return '<div class="linked9"><b>이 개념과 연결된 기출</b>'+qs.map(x=>'<div><span>'+escapeText(label9(x))+'</span><div>'+button5('lesson:'+x.id,find10(x)?'개념·퀴즈':'개념')+button5('watch:'+x.id,'3D·판서')+'</div></div>').join('')+'</div>'
 }
 function row9(x,all,modern){
  const list=modern?specialRows9():all.filter(z=>!MOD9[z.id]);
- return '<div class="anchor9"><b>'+(modern?'현대물리 '+list.length+'문항':'이 유형 '+list.length+'문항')+'</b><select id="origin9" aria-label="개념과 함께 볼 기출">'+opt9(list,x.id)+'</select>'+button5('read:'+x.id,'기출 보기')+button5('watch:'+x.id,'손글씨 판서','primary')+'</div>'
+ return '<div class="anchor9"><b>'+(modern?'현대물리 '+list.length+'문항':'이 유형 '+list.length+'문항')+'</b><select id="origin9" aria-label="개념과 함께 볼 기출">'+opt9(list,x.id)+'</select>'+button5('read:'+x.id,'기출 보기')+button5('watch:'+x.id,'회차별 강의','primary')+'</div>'
 }
 function bindLesson9(x){
  const sel=$('origin9');sel.onchange=()=>goConcept5(indexBook[sel.value].pattern,null,sel.value);
@@ -1209,7 +1292,7 @@ function scene9(el,x,compact){
  let stop=null,watch=true;
  function compare(v,r,t){
   if(caption.textContent!==r)caption.textContent=r;
-  if(watch&&v===0&&t>=7.45){watch=false;c.value=1;c.dispatchEvent(new Event('input'));active()}
+  if(!compact&&watch&&v===0&&t>=7.45){watch=false;c.value=1;c.dispatchEvent(new Event('input'));active()}
  }
  function active(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode9===c.value)))}
  const frame=requestAnimationFrame(()=>{
@@ -1223,27 +1306,6 @@ function scene9(el,x,compact){
   }
  });
  return ()=>{cancelAnimationFrame(frame);stop?.()}
-}
-function upgradeBoard9(x,panel){
- const q=MOD9[x.id],box=panel.querySelector('.inkbox'),ask=box.querySelector('.ask7'),fig=box.querySelector('.illustration7'),clue=box.querySelector('.quickClue');
- box.classList.add('guided9');ask.textContent=q.ask;
- box.querySelector('.between h2').textContent='3D로 보고 손글씨로 풀기';
- const host=document.createElement('div');host.className='modelBoard9';ask.after(host);
- const fold=document.createElement('button');fold.className='fold9';fold.type='button';fold.textContent='3D 접기';fold.setAttribute('aria-expanded','true');
- fold.onclick=()=>{host.hidden=!host.hidden;fold.textContent=host.hidden?'3D 펼치기':'3D 접기';fold.setAttribute('aria-expanded',String(!host.hidden))};
- const row=box.querySelector('.between');row.lastElementChild.before(fold);
- const when=box.querySelector('.teacher7 small');
- when.textContent=fmt(x)+(CAST[x.id]?' · 음성 요약 '+padMark(CAST[x.id].duration):' · 손글씨');
- const mini=document.createElement('details');mini.className='extra9';mini.innerHTML='<summary>그림으로 한 번 더 보기</summary>';fig.before(mini);mini.append(fig);
- if(clue){clue.querySelector('b').textContent='기억할 점';clue.querySelector('div').innerHTML=formula(q.care)}
- const actions=box.querySelector('.playbar'),scrub=box.querySelector('.scrubber');
- 
- actions.insertBefore(box.querySelector('[data-arc="instant"]'),actions.querySelector('#speed'));
- host.after(actions,scrub);
- if(clue)clue.after(mini);
- $('traceLesson').textContent='쉬운 판서';$('traceLesson').className='primary';
- if($('speakLesson')){$('speakLesson').textContent='음성 요약';$('speakLesson').className='';actions.insertBefore($('traceLesson'),$('speakLesson'))}
- return scene9(host,x,true)
 }
 
 function drawForces12(left){
@@ -1296,7 +1358,7 @@ function force12(text){
  return '<div class="force12"><b>알짜힘</b>은 한 물체에 작용하는 모든 힘을 방향까지 따져 합한 힘이야. 예를 들어 상자를 오른쪽으로 8 N, 왼쪽으로 3 N의 힘으로 밀면 두 힘의 합은 오른쪽으로 5 N이야.</div>'
 }
 function solutionInk(x,voiceOnly9=false){
- destroyLecture();shown=true;clearTimeout(handTimer);
+ destroyLecture();if(view==='reader')shown=true;clearTimeout(handTimer);
  const panel=$('inkboard'),clip=CAST[x.id],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const special=MOD9[x.id],prev=panel.querySelector('.inkbox>.bar5');
  const lines=special?(voiceOnly9?TALK[x.id].split(/(?<=[.?!])\s+/u).filter(Boolean):special.lines):x.work.split(/\n|(?<=[.?!])\s+(?=[^0-9])/u).filter(Boolean);
@@ -1309,7 +1371,7 @@ function solutionInk(x,voiceOnly9=false){
  '<details class="narration"><summary>풀이 글로 읽기</summary><p>'+formula(x.work)+'</p></details><div role="status" id="playReport"></div>'+connections5(x)+'</section>';
  const diagram7=frame7(x,panel);
  if(prev)panel.querySelector('.inkbox').prepend(prev);
- const stop9=special?upgradeBoard9(x,panel):board10(x,panel);speaking10(x,panel,clip);
+ speaking10(x,panel,clip);const paired13=pair13(x,panel,clip);
  if(voiceOnly9)panel.querySelector('.ask7').textContent='음성 요약 · 쉬운 판서를 누르면 보기별 풀이가 나와.';
  const board=$('writing'),face=panel.querySelector('.actor'),toggle=$('pauseLesson'),slider=$('seekLesson'),speed=$('speed'),clock=$('elapsed'),msg=$('playReport'),pen=document.createElement('canvas');
  pen.className='inkTip';pen.setAttribute('aria-hidden','true');
@@ -1322,8 +1384,8 @@ function solutionInk(x,voiceOnly9=false){
  let cur=-1,partial=null,playing=false,spoken=false,frame=0,pos=0,last=0,disposed=false,serial=0;
  const duration=()=>spoken?(aud.duration||clip.duration):length;
  function clean(){if(!partial)return;pen.remove();partial.removeAttribute('style');partial=null}
- function paint(f){
-  pos=Math.min(1,Math.max(0,f));const time=duration()*pos;diagram7(reduced?0:time,reduced?1:pos);clock.setAttribute('aria-label',spoken?'음성 재생 시간':'판서 재생 시간');
+ function paint(f,seek=false){
+  pos=Math.min(1,Math.max(0,f));const time=duration()*pos;paired13.sync(pos,duration(),playing,seek);diagram7(reduced?0:time,reduced?1:pos);clock.setAttribute('aria-label',spoken?'음성 재생 시간':'판서 재생 시간');
   slider.value=Math.round(pos*1000);clock.value=(spoken?'음성 ':'판서 ')+padMark(time)+' / '+padMark(duration());
   let goal=pos*total;
   const marks=spoken&&!reduced&&(clip?.marks||rowTimes[x.id]);
@@ -1342,11 +1404,12 @@ function solutionInk(x,voiceOnly9=false){
    if(u.dataset.char){u.style.color='transparent';if(pen.parentNode!==u)u.appendChild(pen);drawGlyph(pen,u.dataset.char,t)}
    else u.style.clipPath='inset(0 '+(100-100*t)+'% 0 0)'
   }
+  paired13.followPen(units[Math.min(j,units.length-1)],pos,seek);
   if(!reduced)lips(face,spoken&&playing?Number(clip.lip[Math.floor(time*15)]||0):0);
  }
  function pause(){
   ++serial;playing=false;cancelAnimationFrame(frame);aud?.pause();lips(face,0);
-  toggle.textContent=pos>=.999?'다시 재생':'이어 재생'
+  paired13.sync(pos,duration(),false);toggle.textContent=pos>=.999?'다시 재생':'이어 재생'
  }
  function tick(now){
   if(disposed||!playing)return;
@@ -1365,9 +1428,9 @@ function solutionInk(x,voiceOnly9=false){
   if(spoken){
    if(!aud.src)aud.src=clip.file;
    aud.playbackRate=Number(speed.value);aud.currentTime=from*duration();
-   playSound8(aud).catch(()=>{if(run===serial){if(clip?.easy){start(false);$('speakLesson').setAttribute('aria-pressed','false')}else failed()}})
+   playSound8(aud).catch(err=>{if(run===serial){if(err.name==='NotAllowedError'||clip?.easy)start(false);else failed()}})
   }
-  paint(from);frame=requestAnimationFrame(tick)
+  paint(from,true);frame=requestAnimationFrame(tick)
  }
  if(aud){
   aud.onended=()=>{if(spoken&&!disposed){paint(1);pause()}};
@@ -1375,17 +1438,17 @@ function solutionInk(x,voiceOnly9=false){
  }
  slider.oninput=()=>{
   last=performance.now();const f=Number(slider.value)/1000;
-  if(spoken)aud.currentTime=f*duration();paint(f);
+  if(spoken)aud.currentTime=f*duration();paint(f,true);
   if(f===1)pause();else if(!playing)toggle.textContent='이어 재생'
  };
  speed.onchange=()=>{if(aud)aud.playbackRate=Number(speed.value)};
  toggle.onclick=()=>{if(playing)pause();else start(spoken,pos>=.999?0:pos)};
  $('traceLesson').onclick=()=>voiceOnly9?solutionInk(x):start(false);
  panel.querySelector('[data-arc=play]').onclick=()=>start(spoken);
- panel.querySelector('[data-arc=instant]').onclick=()=>{paint(1);pause()};
- clearTalk=()=>{stop9?.();disposed=true;pause();if(aud){aud.onended=aud.onerror=null;if(aud.src){aud.removeAttribute('src');aud.load()}}};
- if(voiceOnly9||clip?.easy)start(true);else if(reduced){paint(1);pause()}else start(false);
- feedback(x)
+ panel.querySelector('[data-arc=instant]').onclick=()=>{paint(1,true);pause();const el=panel.querySelector('.chalk');el.scrollTop=0};
+ clearTalk=()=>{paired13.dispose();disposed=true;pause();if(aud){aud.onended=aud.onerror=null;if(aud.src){aud.removeAttribute('src');aud.load()}}};
+ if(clip)start(true);else if(reduced){paint(1);pause()}else start(false);
+ if(view==='reader')feedback(x)
 }
 
 // Some touch browsers deliver only pointer events on the first tap following a pen drag.
@@ -1445,13 +1508,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-arc]');if(!b||b.disabled)return;
  const [a,y,t]=b.dataset.arc.split(':'),batch=filtered(),x=track[at];
  const openList=()=>{go('bank');backPage=0};
- const show=()=>{solutionInk(x);$('inkboard').scrollIntoView({block:'nearest'})};
+ const show=()=>{solutionInk(x);focus13()};
  switch(a){
  case 'table':clearQ();qry.year=y.slice(0,2);qry.round=y.slice(2);qry.area=t;openList();break;
  case 'all':clearQ();openList();break;
  case 'state':clearQ();qry.state=y;openList();break;
- case 'open':case 'solve':startBook(batch,batch.findIndex(r=>r.id===y),a==='solve');if(a==='solve'){if(!MOD9[y])$('speakLesson')?.click();$('inkboard').scrollIntoView({block:'start'})}break;
- case 'jump':clearQ();qry.year='26';qry.round='1';startBook(filtered(),indexBook[y].n-1,view==='answers');if(shown)$('inkboard').scrollIntoView({block:'nearest'});break;
+ case 'open':case 'solve':startBook(batch,batch.findIndex(r=>r.id===y),a==='solve');if(a==='solve')focus13();break;
+ case 'jump':clearQ();qry.year='26';qry.round='1';startBook(filtered(),indexBook[y].n-1,view==='answers');if(shown)focus13();break;
  case 'resume':startBook(batch,batch.findIndex(z=>mem(z.id).pass==null));break;
  case 'missOnly':startBook(batch.filter(z=>flag(z)==='오답'));break;
  case 'take':startBook(batch.filter(z=>z.term===y));break;
