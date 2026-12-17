@@ -8,6 +8,7 @@
 - 같은 화면에서 손글씨 풀이와 3D 모형을 함께 확인합니다. 108문항에는 안쌤의 허락을 받은 합성 음성이 들어 있습니다.
 - [2026년 2회 유사시험지](https://docssam1.github.io/anssaem-physics-intermediate/#practice=262)에서 문제와 해설을 따로 인쇄할 수 있습니다. 연도와 회차에 따라 표지 및 문항 색상이 달라집니다.
 - [공부 순서](https://docssam1.github.io/anssaem-physics-intermediate/#guide11)에서 과정별 준비 방법과 기출 학습 방법, 참고 자료를 확인할 수 있습니다.
+- [예상 모의고사 4회](https://docssam1.github.io/anssaem-physics-intermediate/#mock)와 회차별 유사문제, 정답과 해설, A4 분석지 인쇄와 PDF 저장을 지원합니다.
 - 답안 입력과 채점, 개인별 분석, 오답 노트, 유사문제와 물리 사전을 지원합니다. 학습 기록은 현재 브라우저에 저장됩니다.
 - 예상 등급은 기출 난이도와 공개 승급률을 이용한 연습용 추정치입니다.
 
