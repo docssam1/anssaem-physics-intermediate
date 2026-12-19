@@ -107,7 +107,7 @@ function physicsMenu14(v){
  menu14(v==='home',[
   ['시험과 복습',[['exam','기출 문제 학습'],['mock','적중 예상 모의고사'],['report','분석지'],['practice','유사 시험지'],['notes','오답 노트']]],
   ['강의와 자료',[['lessons14','기출 강의'],['lab','개념 교실'],['dictionary','물리 사전'],['bank','기출 찾기'],['trends14','출제 경향']]]
- ],key=>go(key));
+ ],key=>key==='practice'?mock18.pick28(getRound()+SCOPE):go(key));
  document.body.classList.toggle('home14',v==='home')
 }
 function trends14(){
@@ -149,7 +149,7 @@ function home(){
  const cards=[['exam','기출 문제 학습','6회분','문제 풀이 · 채점과 해설'],['lessons14','기출 강의',BOOK[level].length+'문항','3D와 손글씨 풀이'],['lab','개념 교실',lessons5().length+'유형','원리와 확인 퀴즈']];
  root.insertAdjacentHTML('beforeend','<div class="shelf14"><div class="chembooks">'+cards.map(([key,title,count,hint],i)=>
   '<button type="button" data-go="'+key+'" class="chembook col'+i+'"><span class="bookcover"><span class="edition">0'+(i+1)+'　·　'+count+'</span><strong>'+title+'</strong>'+art14(i)+'<span class="strap">'+hint+'<b aria-hidden="true">↗</b></span></span></button>').join('')+'</div>'+
-  '<div class="links14"><button data-go="mock">적중 예상 모의고사 · 4회</button><i></i><button data-go="practice">유사 시험지</button><i></i><button data-go="notes">오답 노트</button><i></i><button data-go="trends14">출제 경향</button></div>'+
+  '<div class="links14"><button data-go="mock">적중 예상 모의고사 · 4회</button><i></i><button data-do="pick28">유사문제</button><i></i><button data-go="notes">오답 노트</button><i></i><button data-go="trends14">출제 경향</button></div>'+
   '<button id="greeting" hidden></button><p id="helloCaption" hidden></p></div>');
  const face26=greetArt26(hero);
  if(CAST.hello)bindGreeting8(face26)
@@ -739,7 +739,7 @@ function report(){
   const a=d.by[x.id],state=!a?'미채점':a.pass?'정답':a.choice===0?'빈칸':a.choice==null?'미구분':'오답';
   return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':a.choice===0?'blank16':a.choice==null?'unknown16':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'3D·판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div>'+(a?'<details class="sol19"><summary>'+x.n+'번 해설</summary><p>'+formula(x.work)+'</p></details>':'')+'</div>'
  }).join('')+'<p id="emptyMiss6" hidden>오답이 없어.</p></section>';
- root.innerHTML='<div class="analysis6 report16">'+intro+'<div class="tools19"><button type="button" class="primary" id="showSolutions19">문항별 해설 보기</button>'+btn('문제로 돌아가기','exam')+btn('전체 답안 입력','sheetMode')+'</div><div id="output17"></div>'+summary+gradePanel8(d)+'<div id="processHost21"></div>'+insights+'<div class="duo6">'+areas+focus+'</div>'+historyChart16(t)+details+itemsList+'</div>';
+ root.innerHTML='<div class="analysis6 report16">'+intro+'<div class="tools19"><button type="button" class="primary" id="showSolutions19">문항별 해설 보기</button>'+btn('문제로 돌아가기','exam')+btn('유사문제','pick28:'+d.t,'p28entry')+btn('전체 답안 입력','sheetMode')+'</div><div id="output17"></div>'+summary+gradePanel8(d)+'<div id="processHost21"></div>'+insights+'<div class="duo6">'+areas+focus+'</div>'+historyChart16(t)+details+itemsList+'</div>';
  $('diagTerm').onchange=e=>jump6(e.target.value,'report');
  mountGrade8(d);
  install17(()=>physicsReport17(d));
@@ -1285,6 +1285,7 @@ const mock18=(()=>{
   const deck=entries.map(g=>{
    const refs=new Set(g.errors.map(q=>q.ref)),words=words22(g.errors.map(q=>q.type).join(' ')),target=g.errors.reduce((s,x)=>s+x.level,0)/g.errors.length;
    return Object.keys(pool22).filter(k=>{
+    if(k.startsWith('v28-'))return false;
     const [a,j,,,allow]=pool22[k];return allow.includes(code)&&cell22(a,j)===g.cell
    }).map(k=>{
     const q=candidate22(k);if(!q)return null;
@@ -1365,6 +1366,296 @@ const mock18=(()=>{
  }
 
 
+ // Select a paper, then build one independent practice item per source number.
+ const neighbors28={"262b1":["251b1","261b1"],"262b2":["b1.16","b4.18","252b11","261b2","242b6","252b2"],"262b3":["b1.14","b2.14","b3.10","b3.9"],"262b4":["262b9","251b4","b4.12","b4.3","b3.13","b3.7"],"262b5":["261b5","252b3","251b8","b3.18","241b1"],"262b6":["b4.14","b1.18","b4.3"],"262b7":["b2.7","251b9","262b10"],"262b8":["b1.15","241b6"],"262b9":["262b4","b3.7","251b4","b4.3","b4.12","b3.9"],"262b10":["b2.7","262b7"],"262b11":["252b15","241b15","sup6","sup7","251b15"],"262b12":["b2.16","242b14","b3.15","241b14","252b14","b2.13"],"262b13":["242b15","sup8","b2.3"],"262b14":["251b12","b2.1"],"262b15":["262b16","b1.5","b2.5"],"262b16":["262b15","241b10","b1.5","242b10","b2.5"],"262b17":[],"262b18":["252b17"],"261b1":["251b1","262b1"],"261b2":["252b2","252b11","b4.12","242b6","262b2","261b4"],"261b3":["252b4","241b8","251b6","b2.6","b4.18","252b6"],"261b4":["b1.9","251b4","b4.12","261b2"],"261b5":["262b5","252b3","251b8"],"261b6":["b2.18","b3.18","252b6","252b12","242b4","b2.6"],"261b7":["251b7","242b4","241b3"],"261b8":["241b5","252b10","242b1"],"261b9":["242b5","b3.6","252b1","b4.5","241b1"],"261b10":["b3.17","b2.15","261b12"],"261b11":["b1.7","b4.2","b4.16","252b9"],"261b12":["b2.15","261b10","b3.17"],"261b13":["242b16","b4.1","241b13","b3.1"],"261b14":[],"261b15":["b1.12","251b14"],"261b16":["b2.16","241b16"],"261b17":["251b17"],"261b18":["251b17","b2.4","241b17","b1.1"],"252b1":["242b5","261b9"],"252b2":["261b2","252b11","242b6","262b2"],"252b3":["251b8","262b5","261b5","241b1","b3.18"],"252b4":["261b3","b4.18","251b6","b2.6","241b8","252b6"],"252b5":["242b8","241b9","b1.11","251b5","241b7"],"252b6":["b2.6","242b4","261b6","261b3","252b4","251b6"],"252b7":["b1.4"],"252b8":["261b10","b2.15","b3.17"],"252b9":["b4.2","b1.7","b4.16","261b11"],"252b10":["b2.17","b1.17","252b12","241b5","261b8","242b1"],"252b11":["261b2","252b2","242b6","262b2"],"252b12":["b3.18","252b10","b2.18","b2.17","b1.17","261b6"],"252b13":[],"252b14":["251b13","242b14","241b14","262b12"],"252b15":["251b15","sup7","262b11","241b15","sup6"],"252b16":["b1.12","251b14"],"252b17":["262b18"],"252b18":[],"251b1":["262b1","261b1"],"251b2":["b2.12"],"251b3":["242b7","241b1"],"251b4":["b1.9","b4.12","262b9","b4.6","261b4","262b4"],"251b5":["241b9","252b5","242b8"],"251b6":["b2.6","252b4","261b3","252b6"],"251b7":["261b7","242b4","241b3"],"251b8":["252b3","262b5","241b1","b2.2","261b5","b3.18"],"251b9":["b2.7","262b7"],"251b10":["b2.1"],"251b11":["241b7","b1.11","241b9"],"251b12":["262b14","b2.1"],"251b13":["252b14","242b14","241b14","262b12"],"251b14":["b1.12","252b16","261b15"],"251b15":["252b15","sup7","241b15","sup6","262b11"],"251b16":["b4.10","b1.10","b2.13","b4.13"],"251b17":["261b18","b2.4","241b17","b1.1"],"251b18":["242b18"],"242b1":["241b5","261b8","252b10"],"242b2":["b3.13"],"242b3":["b2.11","b4.4","b1.6","241b2","242b9"],"242b4":["241b3","252b6","251b7","261b7","b2.6","b3.12"],"242b5":["261b9","b3.6","252b1","b4.5","241b1"],"242b6":["252b11","261b2","262b2","252b2"],"242b7":["251b3","241b1"],"242b8":["252b5","b1.11","241b9","241b7","251b5","sup10"],"242b9":["241b2","b2.11","242b3"],"242b10":["241b10","262b16"],"242b11":["241b11","b3.4","b2.5","b1.5"],"242b12":["241b12"],"242b13":["b2.3","b2.8","b1.8","b3.5"],"242b14":["262b12","b2.16","b3.15","241b16","252b14","251b13"],"242b15":["262b13","sup8","b2.3"],"242b16":["261b13","b4.1","241b13","b3.1"],"242b17":[],"242b18":["251b18"],"241b1":["242b7","251b8","251b3","252b3","b4.5","b3.6"],"241b2":["242b9","b2.11","242b3"],"241b3":["b3.12","242b4","251b7","261b7"],"241b4":["b3.11"],"241b5":["242b1","261b8","252b10"],"241b6":["b1.15","262b8"],"241b7":["b1.11","251b11","252b5","242b8","241b9"],"241b8":["261b3","252b4"],"241b9":["252b5","251b5","b1.11","242b8","251b11","241b7"],"241b10":["262b16","242b10"],"241b11":["242b11","b3.4","b2.5","b1.5"],"241b12":["242b12"],"241b13":["242b16","261b13","b4.1","b3.1"],"241b14":["242b14","252b14","251b13","262b12"],"241b15":["252b15","262b11","sup6","sup7","251b15"],"241b16":["b2.13","b2.16","242b14","261b16","262b12"],"241b17":["b2.4","b1.1","251b17","261b18"],"241b18":[],"b1.1":["b2.4","241b17","251b17","261b18"],"b1.2":["b2.2","251b8","b3.6","b4.5"],"b1.3":["b3.2"],"b1.4":["252b7"],"b1.5":["b2.5","262b15","262b16","241b11","242b11","b3.4"],"b1.6":["b4.4","242b3","b2.11"],"b1.7":["261b11","b4.2","b4.16","252b9"],"b1.8":["b2.8","242b13","b2.3","b3.5"],"b1.9":["251b4","261b4","b4.6","b4.12","261b2"],"b1.10":["b2.13","b4.13","b4.10","251b16"],"b1.11":["241b7","242b8","252b5","241b9","251b11"],"b1.12":["252b16","251b14","261b15"],"b1.13":[],"b1.14":["b2.14","b3.10","262b3","b4.11","b3.14","b3.9"],"b1.15":["262b8","241b6"],"b1.16":["262b2","b4.18"],"b1.17":["b2.17","252b10","252b12"],"b1.18":["b4.14","262b6","b4.3"],"b2.1":["251b10","251b12","262b14"],"b2.2":["b1.2","251b8","b3.6","b4.5"],"b2.3":["242b13","b2.8","242b15","sup8","b1.8","262b13"],"b2.4":["b1.1","241b17","251b17","261b18"],"b2.5":["b1.5","241b11","242b11","b3.4","262b15","262b16"],"b2.6":["252b6","251b6","242b4","252b4","261b3","261b6"],"b2.7":["262b7","251b9","262b10"],"b2.8":["242b13","b2.3","b1.8","b3.5"],"b2.9":["b4.8"],"b2.10":[],"b2.11":["242b3","241b2","b3.11","242b9","sup11","b4.4"],"b2.12":["251b2"],"b2.13":["241b16","b1.10","b4.13","242b14","b4.10","b2.16"],"b2.14":["b1.14","b3.10","262b3","b3.9","b4.11","b3.14"],"b2.15":["b3.17","261b10","261b12"],"b2.16":["262b12","b3.15","242b14","241b16","261b16","b2.13"],"b2.17":["b1.17","252b10","252b12"],"b2.18":["261b6","b3.18","252b12"],"b3.1":["b4.1","261b13","241b13","242b16"],"b3.2":["b1.3"],"b3.3":["b4.7"],"b3.4":["241b11","242b11","b2.5","b1.5"],"b3.5":["b2.3","b1.8","b2.8","242b13"],"b3.6":["b4.5","242b5","b2.2","b1.2","261b9","241b1"],"b3.7":["262b9","b4.3","b3.13","262b4"],"b3.8":["b4.6","b3.9","262b9","b3.14"],"b3.9":["b4.6","b3.10","b3.8","262b9","b2.14","b3.14"],"b3.10":["b1.14","b2.14","b4.11","b3.9","b3.14","262b3"],"b3.11":["241b4","b2.11","sup11"],"b3.12":["241b3","242b4"],"b3.13":["242b2","b4.3","262b9","b3.7","262b4"],"b3.14":["b4.11","b1.14","b3.10","b3.9","262b9","b2.14"],"b3.15":["b2.16","262b12","242b14"],"b3.16":["b4.17"],"b3.17":["b2.15","261b10","261b12"],"b3.18":["b2.18","261b6","252b12","251b8","262b5","252b3"],"b4.1":["261b13","242b16","b3.1","241b13"],"b4.2":["b1.7","261b11","b4.16","252b9"],"b4.3":["b3.7","262b9","b1.18","b3.13","b4.14","262b6"],"b4.4":["b1.6","242b3","b2.11"],"b4.5":["b3.6","242b5","241b1","b2.2","b1.2","261b9"],"b4.6":["b3.8","b1.9","251b4","b3.9","262b9","b3.14"],"b4.7":["b3.3"],"b4.8":["b2.9"],"b4.9":[],"b4.10":["251b16","b1.10","b2.13","b4.13"],"b4.11":["b3.14","b1.14","b3.10","b2.14"],"b4.12":["251b4","262b9","261b4","b1.9","261b2","262b4"],"b4.13":["b2.13","b1.10","b4.10","251b16"],"b4.14":["262b6","b1.18","b4.3"],"b4.15":[],"b4.16":["b4.2","b1.7","261b11","252b9"],"b4.17":["b3.16"],"b4.18":["b1.16","252b4","262b2","261b3"],"sup6":["sup7","241b15","252b15","262b11","251b15"],"sup7":["251b15","252b15","sup6","241b15","262b11"],"sup8":["242b15","262b13","b2.3"],"sup9":[],"sup10":["242b8"],"sup11":["b2.11","b3.11"]};
+ // Extra exercises are reserved for the matching source item.
+ for(const [ref,q] of Object.entries({"262b17":{"q":"투명한 유리통 속에서 발광 다이오드와 작은 스피커가 작동하고 있다. 통 속 공기를 거의 다 빼도 두 장치는 계속 작동한다. 장치를 지지하는 고체로 전달되는 진동은 무시할 때 밖에서 관찰한 변화는?","options":["빛은 여전히 보이고 소리는 약해진다.","빛과 소리가 모두 사라진다.","빛은 사라지고 소리의 크기는 그대로다."],"answer":1,"steps":["소리는 공기 같은 물질의 진동으로 전달된다.","공기를 빼면 스피커에서 유리벽으로 전달되는 소리가 약해진다.","빛은 진공도 통과하므로 발광 다이오드는 여전히 보인다."]},"261b14":{"q":"이상적인 변압기로 교류 전압의 실효값을 24 V에서 120 V로 높인다. 2차 코일을 750회 감았다면 1차 코일의 감은 수는?","options":["3,750회","600회","30회","150회"],"answer":4,"steps":["두 코일의 전압비는 감은 수의 비와 같다.","§\\dfrac{V_2}{V_1}=\\dfrac{120}{24}=5§이므로 2차 코일의 감은 수는 1차 코일의 5배이다.","따라서 1차 코일의 감은 수는 §750\\div5=150§회이다."]},"252b13":{"q":"직류 회로의 금속 도선에서 자유 전자가 평균적으로 북쪽으로 이동한다. 이 도선에 흐르는 전류의 방향과 같은 전류를 만드는 양전하의 이동 방향을 순서대로 고른 것은?","options":["북쪽, 남쪽","북쪽, 북쪽","남쪽, 남쪽"],"answer":3,"steps":["자유 전자는 음전하를 띠므로 전류는 전자의 평균 이동 방향과 반대다.","전자가 북쪽으로 이동하면 전류는 남쪽으로 흐른다.","양전하의 이동 방향은 전류 방향과 같으므로 양전하도 남쪽으로 이동해야 한다."]},"252b18":{"q":"별 내부에서 핵융합이 일어나 §1.8\\times10^{12}\\,\\mathrm{J}§의 에너지가 방출되었다. 이 에너지에 해당하는 질량 감소량은? 빛의 속력은 §3.0\\times10^8\\,\\mathrm{m/s}§이다.","options":["§2.0\\times10^{-4}\\,\\mathrm{kg}§","§2.0\\times10^{-5}\\,\\mathrm{kg}§","§6.0\\times10^{3}\\,\\mathrm{kg}§"],"answer":2,"steps":["핵융합으로 방출된 에너지와 질량 감소량의 관계는 §E=\\Delta m c^2§이다.","빛의 속력을 제곱하면 §c^2=9.0\\times10^{16}\\,\\mathrm{m^2/s^2}§이다.","따라서 §\\Delta m=\\dfrac{1.8\\times10^{12}}{9.0\\times10^{16}}=2.0\\times10^{-5}\\,\\mathrm{kg}§이다."]},"242b17":{"q":"빨강, 초록, 파랑의 세 조명으로 흰 벽에 흰빛을 만들었다. 작은 물체가 한 부분에 도달하는 빛 중 한 색만 완전히 가리자 그 부분이 노랗게 보였다. 가려진 빛의 색은?","options":["빨강","초록","파랑"],"answer":3,"steps":["빛을 더해 노란빛을 만들려면 빨강과 초록이 필요하다.","노랗게 보이는 부분에는 이 두 빛이 여전히 닿는다.","세 빛 중 물체에 막힌 빛은 파란빛이다."]},"241b18":{"q":"같은 물체를 볼록거울의 광축을 따라 거울 쪽으로 조금씩 가까이 옮긴다. 거울에 보이는 상의 크기와 실제 물체의 크기를 비교한 설명으로 옳은 것은?","options":["상은 점점 커지지만 실제 물체보다는 작다.","상은 점점 작아지며 실제 물체보다 작다.","상은 점점 커져 거울 앞에서 실제 물체보다 커진다."],"answer":1,"steps":["볼록거울에서 초점 거리의 크기를 §f§, 물체와 거울 사이 거리를 §u§라 한다.","배율은 §\\dfrac{f}{f+u}§이므로 §u§가 줄어들면 커지지만 1보다 작다.","따라서 상은 전보다 커져도 실제 물체보다 작은 정립 허상이다."]},"b1.13":{"q":"고정된 레이저에서 나온 빛이 평면거울과 25°를 이루며 입사한다. 입사점을 중심으로 같은 입사면 안에서 거울을 10° 돌려 거울면과 입사 광선이 이루는 작은 각을 35°로 만들었다. 반사 광선의 방향은 처음보다 몇 도 달라졌는가?","options":["10°","20°","25°","35°","70°"],"answer":2,"steps":["거울면과 입사 광선의 각을 §\\alpha§라 하면, 반사 광선도 거울면과 §\\alpha§의 각을 이룬다.","입사 진행 방향에서 반사 방향으로 꺾이는 각은 §2\\alpha§이므로 처음에는 50°, 나중에는 70°이다.","반사 방향의 변화는 §70^\\circ-50^\\circ=20^\\circ§이다."]},"b2.10":{"q":"사람이 서로 마주 보는 두 평행한 절벽 사이에 서서 짧은 소리를 냈다. 두 절벽에서 각각 한 번씩 반사되어 돌아온 소리를 0.4초 후와 0.7초 후에 들었다. 소리의 속력이 §340\\,\\mathrm{m/s}§일 때 두 절벽 사이의 거리는? 소리는 절벽에 수직으로 왕복한다.","options":["51 m","68 m","119 m","187 m","374 m"],"answer":4,"steps":["각 메아리가 돌아오는 시간은 해당 절벽까지 왕복하는 데 걸리는 시간이다.","가까운 절벽까지는 §\\dfrac{340\\times0.4}{2}=68\\,\\mathrm{m}§, 먼 절벽까지는 §\\dfrac{340\\times0.7}{2}=119\\,\\mathrm{m}§이다.","사람이 두 절벽 사이에 있으므로 두 거리를 더한 §68+119=187\\,\\mathrm{m}§가 답이다."]},"b4.9":{"q":"처음에 전하량이 각각 §+6\\,\\mu\\mathrm{C}§와 §+2\\,\\mu\\mathrm{C}§인 동일한 두 금속 구 사이의 전기력은 12 N이다. 외부와 전하를 주고받지 않고 두 구를 접촉시킨 뒤 중심 사이 거리를 처음의 2배로 벌렸다. 두 구를 점전하로 근사할 때 전기력의 크기는?","options":["4 N","3 N","8 N","12 N","16 N"],"answer":1,"steps":["접촉하면 전하가 똑같이 나뉘어 두 구는 각각 §\\dfrac{6+2}{2}=4\\,\\mu\\mathrm{C}§의 전하를 띤다.","전기력의 크기는 전하량 곱에 비례하고 거리의 제곱에 반비례한다.","새 전기력은 §12\\times\\dfrac{4\\times4}{6\\times2}\\times\\dfrac{1}{2^2}=4\\,\\mathrm{N}§이다."]},"b4.15":{"q":"시료에 안정한 핵종과 반감기가 2분인 방사성 핵종이 들어 있다. 이 두 핵종의 원자핵 개수의 합이 처음에는 40만 개, 2분 뒤에는 24만 개였다. 처음부터 6분 뒤 두 핵종의 원자핵 개수의 합은? 붕괴 생성물은 세지 않고 개수는 기댓값으로 계산한다.","options":["4만 개","8만 개","12만 개","16만 개","20만 개"],"answer":3,"steps":["첫 2분에 줄어든 §40-24=16§만 개는 처음 방사성 원자핵의 절반이다.","처음 방사성 원자핵은 32만 개, 안정한 원자핵은 §40-32=8§만 개다.","6분 동안 반감기가 세 번 지나므로 합은 §8+32\\times\\left(\\dfrac{1}{2}\\right)^3=12§만 개다."]},"262b10":{"q":"균일한 전기장 안에서 대전 입자에 위쪽 전기력과 아래쪽 중력이 작용해 평형을 이룬다. 질량은 그대로 두고 전하량만 같은 부호로 두 배로 하면 가속도는? 중력 가속도의 크기는 g이다.","options":["위쪽으로 g","아래쪽으로 g","위쪽으로 2g"],"answer":1,"steps":["처음 전기력은 무게 mg와 크기가 같다.","전하량만 두 배가 되면 전기력은 위쪽으로 2mg가 된다.","위쪽으로 작용하는 알짜힘은 mg이다. 질량 m으로 나누면 위쪽으로 g이다."]},"262b18":{"q":"한 원소의 저온 기체를 통과한 연속 스펙트럼에 검은 선이 나타난다. 같은 원소가 뜨거워져 내는 선 스펙트럼과 일치할 수 있는 특징은?","options":["선의 밝기","선의 파장","모든 선의 굵기"],"answer":2,"steps":["같은 원소의 원자는 같은 에너지 준위 구조를 지닌다.","같은 두 준위 사이의 전이에서는 흡수하거나 방출하는 에너지가 같다.","이 에너지가 빛의 파장을 정하므로 선의 파장으로 원소를 확인한다."]},"252b17":{"q":"원자가 2 eV와 5 eV인 두 에너지 준위 사이를 오간다. 높은 준위에서 낮은 준위로 한 번 이동하며 방출하는 광자 한 개의 에너지는?","options":["2 eV","3 eV","7 eV"],"answer":2,"steps":["광자의 에너지는 전이 전후 에너지의 차이이다.","5 eV − 2 eV = 3 eV이다.","거꾸로 같은 두 준위 사이를 올라갈 때에도 3 eV의 광자가 필요하다."]}})){
+  const key='v28-'+ref;
+  extra22[key]=q;pool22[key]=[...pool22[ref].slice(0,5),key];neighbors28[ref].unshift(key)
+ }
+ const past28=()=>chem?keys:TERMS.map(t=>t+SCOPE);
+ const mocks28=()=>Object.keys(bank).flatMap(c=>bank[c].map((_,i)=>c+(i+1)));
+ const isMock28=k=>/^[GAab][1-4]$/.test(k);
+ const level28=k=>isMock28(k)?k[0]:k.slice(-1);
+ const title28=k=>isMock28(k)?levels18[k[0]]+' · 모의고사 '+k[1]+'회':chem?paperTitle(k):termTitle(k.slice(0,3))+' · '+levels18[SCOPE];
+ const selected28=()=>focus22()&&state?.pick28;
+ const fam28=k=>pool22[k]?.[5];
+ function source28(k){
+  if(isMock28(k)){
+   const rec=db[k+'-paper'];
+   return bank[k[0]][+k[1]-1].items.map((q,i)=>{
+    const v=rec?.answers?.[i];
+    return {n:i+1,ref:k+'.'+(i+1),label:q.type,area:q.area,action:+codes22[k[0]][+k[1]-1][i],level:q.difficulty,
+     mark:!rec?.done?'':!v?'blank':v===q.answer?'right':'wrong'}
+   })
+  }
+  if(chem){
+   const e=progress[k]||{},online=e.latest15==='online'||(!e.latest15&&e.test15?.submitted),quick=e.quick15||e;
+   const graded=online?e.test15?.submitted:quick.done&&Array.isArray(quick.right);
+   return R[k].map((r,i)=>{
+    const n=i+1,meta=process21.bank[k][i],key=D.accepted15[k][i],v=e.test15?.answers?.[n],ref=D.pairs[qkey(k,n)];
+    const mark=!key||!ref?'out':!graded?'':online?(!v?'blank':key.includes(String(v))?'right':'wrong'):quick.right.includes(n)?'right':'unknown';
+    return {n,ref,label:r[1],area:C[r[0]],action:meta?.[0],level:meta?.[3]||3,mark,related:!!ref&&!directDrill(qkey(k,n))}
+   })
+  }
+  const d=result6(k.slice(0,3));
+  return d.rows.map((x,i)=>{
+   const z=d.by[x.id],meta=process21.bank[k][i];
+   return {n:x.n,ref:x.id,label:x.title,area:x.topic,action:meta[0],level:meta[3],mark:!z?'':z.pass?'right':z.choice===0?'blank':z.choice==null?'unknown':'wrong'}
+  })
+ }
+ // A submission counts only answered items. The object keys are drill families,
+ // so equivalent stems do not reappear merely because their source changed.
+ function record28(refs){
+  const solved=db.solved28??={};
+  let changed=false;
+  for(const ref of refs){
+   const family=fam28(ref);
+   if(family&&!solved[family]){solved[family]=1;changed=true}
+  }
+  if(changed)persist()
+ }
+ function legacy28(t){
+  if(t?.submitted&&Array.isArray(t.ids))record28(t.ids.filter(x=>Number.isInteger(t.answers?.[x])).map(x=>chem?t.keys?.[x]:x))
+ }
+ function import28(){
+  if(chem){legacy28(sheetLoad());sheet20History().forEach(legacy28)}
+  else{const sheet=st().test;legacy28(sheet);sheet?.trail20?.forEach(legacy28)}
+  const refs=[];
+  for(const s of Object.values(drafts22()))if(s?.done&&Array.isArray(s.ids))s.ids.forEach((ref,i)=>{if(s.answers?.[i])refs.push(ref)});
+  for(const [name,s] of Object.entries(db)){
+   const m=/^([GAab])([1-4])-(parallel|retry|more\d+)$/.exec(name);
+   if(!m||!s?.done)continue;
+   const indices=m[3]==='retry'?String(s.ids).split('-').map(Number):null;
+   for(const [i,a] of Object.entries(s.answers||{})){
+    if(!a)continue;
+    const [r,j]=s.list20?.[i]||[m[2],indices?indices[i]:+i];refs.push(m[1]+r+'.'+(+j+1))
+   }
+  }
+  record28(refs)
+ }
+ function history28(){
+  if(!mode())return;
+  record28(rows.flatMap((q,i)=>state.answers[i]?[focus22()?q.ref:id+(q.origin||round)+'.'+(q.base+1)]:[]))
+ }
+ const available28=(ref,hide)=>!hide||!db.solved28?.[fam28(ref)];
+ const choiceMap28=new Map();
+ function options28(k,x){
+  const sign=k+':'+x.n;
+  if(choiceMap28.has(sign))return choiceMap28.get(sign);
+  const code=level28(k),area=x.area,close=neighbors28[x.ref]||[];
+  const tokens=words22(x.label+' '+pool22[x.ref][2]);
+  const candidates=[];
+  for(const [ref,[a,j,t,lv,allow,f]] of Object.entries(pool22)){
+   if(ref.startsWith('v28-')&&ref!=='v28-'+x.ref)continue;
+   if(ref===x.ref||fam28(x.ref)===f||allow.indexOf(code==='H'?'GA':code)<0)continue;
+   const rank=close.indexOf(ref);
+   if(a!==area&&(rank<0||a!==pool22[x.ref][0]))continue;
+   const common=[...words22(t)].filter(w=>tokens.has(w)&&w!==area).length;
+   const score=(rank>=0?110-rank:0)+(t===x.label&&t!==area?22:0)+common*5+(j===x.action?4:0)-Math.abs(lv-x.level);
+   candidates.push({ref,score})
+  }
+  const refs=[x.ref,...candidates.sort((a,b)=>b.score-a.score).map(x=>x.ref)];
+  choiceMap28.set(sign,refs);return refs
+ }
+ function related28(x,ref){
+  if(x.ref===ref)return x.related?'같은 영역 연습':'';
+  return (neighbors28[x.ref]||[]).includes(ref)?'관련 유형':'같은 영역 연습'
+ }
+ // Reserve every direct link before using any other number's alternates.
+ function plan28(k,list,hide){
+  const result=new Map(),taken=new Set();
+  function add(x,ref){result.set(x.n,ref);taken.add(fam28(ref))}
+  for(const x of list)if(available28(x.ref,hide)&&!taken.has(fam28(x.ref)))add(x,x.ref);
+  const other=list.filter(x=>!result.has(x.n)).map(x=>[x,options28(k,x).filter(r=>available28(r,hide))]);
+  for(const [x,refs] of other.sort((a,b)=>a[1].length-b[1].length)){
+   const ref=refs.find(k=>!taken.has(fam28(k)));if(ref)add(x,ref)
+  }
+  return list.flatMap(x=>result.has(x.n)?[{n:x.n,ref:result.get(x.n)}]:[])
+ }
+ function jump28(key){
+  focusKey22=key;setLink('#mock-focus-'+key);go(chem?9:'mock')
+ }
+ function start28(k,plan,hide){
+  const code=level28(k)==='H'?'G':level28(k);
+  const nums=plan.map(p=>p.n),ids=plan.map(p=>p.ref);
+  const key='sel28'+key22(code,[k,hide?'1':'0',...nums]);
+  const old=drafts22()[key];
+  if(!old||old.done||!old.pick28||(hide&&old.ids.some(ref=>!available28(ref,true)))){
+   const sequence=isMock28(k)?+k[1]:chem?Number(P[k].year.split('-')[1]||0):+k[2];
+   drafts22()[key]={...empty(),code,ids,sequence,used:[],origin:{key:k,mode:'select'},pick28:{k,nums,hide}}
+  }
+  (db.last28??={})[k]=key;persist();jump28(key)
+ }
+ function pick28(initial,restore){
+  const stale=document.getElementById('selector28');if(stale?.open)return;stale?.remove();
+  const past=past28(),mocks=mocks28();
+  let k=[...past,...mocks].includes(initial)?initial:past[0];
+  const opener=document.activeElement,modal=document.createElement('dialog');
+  modal.id='selector28';modal.className=chem?'chem28':'phys28';
+  modal.setAttribute('aria-labelledby','title28');
+  const selections=new Map([[k,new Set(restore?.nums||[])]]);
+  let hide=restore?.hide??(db.hide28!==false),source,selected,plan,buttons,legacy;
+  const byKind=new Map();
+  import28();
+  modal.innerHTML=`<header><h2 id="title28">유사문제 시험지</h2><button type="button" id="close28" aria-label="닫기">닫기</button></header>
+   <div class="head28"><div class="tabs28"><button data-kind28="past">기출</button><button data-kind28="mock">모의고사</button></div>
+   <select id="form28" aria-label="유사문제 회차"></select></div>
+   <div class="tools28"><div><button id="all28">전체 선택</button><button id="wrong28"></button><button id="clear28">선택 해제</button></div>
+   <label><input type="checkbox" id="hide28" ${hide?'checked':''}>이미 푼 문제 제외</label></div>
+   <div id="numbers28" role="group" aria-label="원래 시험 문항 번호"></div>
+   <footer><p id="tip28" role="status"></p><div><button id="resume28"></button><button id="build28" type="button"></button></div></footer>`;
+  document.body.appendChild(modal);
+  const el=s=>modal.querySelector(s);
+  function paint(note=''){
+   const list=source.filter(x=>selected.has(x.n)&&x.mark!=='out');
+   plan=plan28(k,list,hide);
+   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(source[i].n))));
+   const count=plan.length,off=list.length-count;
+   el('#build28').textContent=count?count+'문항 풀기':'시험지 만들기';el('#build28').disabled=!count;
+   el('#clear28').disabled=!selected.size;
+   const expanded=plan.filter(y=>related28(source[y.n-1],y.ref)==='같은 영역 연습').length;
+   const ungraded=!source.some(x=>x.mark&&x.mark!=='out');
+   const base=buttons.every(b=>b.disabled)?'남은 문제가 없습니다. 제외를 끄면 다시 풀 수 있습니다.':
+    off?off+'개 번호에 배정할 다른 문제가 없습니다.':expanded?'같은 영역 연습 '+expanded+'문항 포함':
+    count?list.length+'개 번호 선택':ungraded?'번호를 고르세요. 채점 후 오답만 선택할 수 있습니다.':
+    source.some(x=>x.mark==='unknown')?'맞힌 번호만 입력한 회차는 미선택 번호를 모을 수 있습니다.':'연습할 번호를 고르세요.';
+   el('#tip28').textContent=note||base
+  }
+  function draw(){
+   byKind.set(isMock28(k),k);source=source28(k);if(!selections.has(k))selections.set(k,new Set());selected=selections.get(k);
+   const mock=isMock28(k),opts=mock?mocks:past;
+   modal.querySelectorAll('[data-kind28]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.kind28==='mock')===mock)));
+   el('#form28').innerHTML=opts.map(v=>'<option value="'+v+'" '+(v===k?'selected':'')+'>'+safe(title28(v))+'</option>').join('');
+   const marks={wrong:'오답',unknown:'미선택',blank:'빈칸',out:'제외',right:'정답'};
+   const area=el('#numbers28');
+   area.innerHTML=source.map(x=>{
+    const off=x.mark==='out'||!options28(k,x).some(ref=>available28(ref,hide));
+    if(off)selected.delete(x.n);
+    const done=!!db.solved28?.[fam28(x.ref)];
+    const label=off&&x.mark!=='out'?'모두 풂':marks[x.mark]||'';
+    const info=x.n+'번 '+x.label+' '+label+(done?' · 연결 문제 풀이 완료':'');
+    return '<button data-n28="'+x.n+'" data-mark="'+x.mark+'" '+(off?'disabled':'')+' aria-label="'+safe(info)+'" title="'+safe(info)+'"><b>'+x.n+'</b>'+(label?'<small>'+label+'</small>':'')+'</button>'
+   }).join('');
+   buttons=[...area.children];area.scrollTop=0;
+   const wrong=source.filter(x=>x.mark==='wrong'),unknown=source.filter(x=>x.mark==='unknown');
+   const group=wrong.length?wrong:unknown;
+   el('#wrong28').textContent=(wrong.length||!unknown.length?'오답만':'미선택만')+(group.length?' '+group.length:'');
+   el('#wrong28').disabled=!group.length;
+   el('#wrong28').onclick=()=>choose(group);
+   const resume=drafts22()[db.last28?.[k]];
+   const prev=chem?sheetLoad():st().test;
+   legacy=!mock&&!resume?.pick28&&prev?.ids?.length&&(prev.submitted||Object.keys(prev.answers||{}).length);
+   el('#resume28').hidden=!resume?.pick28&&!legacy;
+   el('#resume28').textContent=legacy?'기존 시험지':resume?.done?'지난 결과':'이어서 풀기';
+   paint()
+  }
+  function choose(list){
+   selected.clear();for(const x of list)if(!buttons[x.n-1].disabled)selected.add(x.n);
+   paint(!selected.size&&list.length?'모두 풀었습니다. 제외를 끄면 다시 선택할 수 있습니다.':'')
+  }
+  el('#form28').onchange=e=>{k=e.target.value;draw()};
+  modal.querySelectorAll('[data-kind28]').forEach(b=>b.onclick=()=>{
+   if((b.dataset.kind28==='mock')===isMock28(k))return;
+   const opts=isMock28(k)?past:mocks,c=level28(k);
+   k=byKind.get(!isMock28(k))||opts.find(t=>level28(t)===c&&selections.has(t))||opts.find(t=>level28(t)===c)||opts[0];draw()
+  });
+  el('#numbers28').onclick=e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   const n=+b.dataset.n28;selected.has(n)?selected.delete(n):selected.add(n);paint()
+  };
+  el('#hide28').onchange=e=>{hide=e.target.checked;db.hide28=hide;persist();draw()};
+  el('#all28').onclick=()=>choose(source);el('#clear28').onclick=()=>choose([]);
+  el('#resume28').onclick=()=>{modal.close();if(legacy)go(chem?8:'practice');else jump28(db.last28[k])};
+  el('#build28').onclick=()=>{if(plan.length){modal.close();start28(k,plan,hide)}};
+  el('#close28').onclick=()=>modal.close();
+  modal.onclose=()=>{modal.remove();if(!document.querySelector('#selector28[open]')&&opener?.isConnected)opener.focus({preventScroll:true})};
+  draw();modal.showModal()
+ }
+
+ function swapPlan28(all,index){
+  const {k,nums,hide}=state.pick28,src=source28(k);
+  const used=new Set([...state.ids,...state.used].map(fam28));
+  const next=[];
+  nums.forEach((n,i)=>{
+   if(all?!!state.answers[i]:index!==i)return;
+   const ref=options28(k,src[n-1]).find(t=>available28(t,hide)&&!used.has(fam28(t)));
+   if(ref){used.add(fam28(ref));next.push([i,ref])}
+  });
+  return next
+ }
+ function swap28(index){
+  if(!selected28()||state.done)return;
+  const all=index===null,items=swapPlan28(all,index);
+  const msg=frame.querySelector('#status28');
+  if(!items.length){msg.textContent=all&&rows.every((_,i)=>state.answers[i])?'입력한 답을 유지했습니다. 바꿀 번호의 버튼을 누르세요.':'같은 범위에서 바꿀 문제가 더 없습니다.';return}
+  if(!all&&state.answers[index]&&!confirm('이 문항에 입력한 답을 지우고 새 문제로 바꿀까요?'))return;
+  const y=all?0:frame.querySelector('#mq18-'+index).getBoundingClientRect().top;
+  for(const [i,ref] of items){
+   state.used.push(state.ids[i]);state.ids[i]=ref;delete state.answers[i];
+   rows[i]=candidate22(ref);
+   frame.querySelector('#mq18-'+i).outerHTML=question(rows[i],i)
+  }
+  persist();counter();decorate28();
+  msg.textContent=all?items.length+'문항을 바꿨습니다. 입력한 답은 유지됩니다.':(index+1)+'번을 새 문제로 바꿨습니다.';
+  if(!all){
+   const box=frame.querySelector('#mq18-'+index);
+   box.querySelector('button[data-swap28]')?.focus({preventScroll:true});
+   window.scrollBy({top:box.getBoundingClientRect().top-y,behavior:'instant'})
+  }
+ }
+ function decorate28(){
+  const {k,nums,hide}=state.pick28,src=source28(k);
+  frame.querySelectorAll('article.m18q').forEach((el,i)=>{
+   const x=src[nums[i]-1],tag=related28(x,state.ids[i]);
+   let header=el.querySelector('.ref28');
+   if(!header){header=document.createElement('div');header.className='ref28';el.prepend(header)}
+   const can=!state.done&&swapPlanForItem(i,x);
+   header.innerHTML='<span>'+(isMock28(k)?'모의고사':'기출')+' '+x.n+'번 연계'+(tag?' · '+tag:'')+'</span>'+
+    (state.done?'':'<button type="button" data-swap28="'+i+'" '+(can?'':'disabled')+' aria-label="시험지 '+(i+1)+'번 새 문제로 바꾸기">'+(can?'새 문제로 바꾸기':'교체 완료')+'</button>')
+  });
+  function swapPlanForItem(i,x){
+   const avoid=new Set([...state.ids,...state.used].map(fam28));
+   return options28(k,x).some(ref=>available28(ref,hide)&&!avoid.has(fam28(ref)))
+  }
+ }
+ function arrange28(){
+  const picked=state.pick28,k=picked.k;
+  frame.classList.add('custom28');
+  const bar=frame.querySelector('[data-gridbar20] b')||frame.querySelector('.m18resulttitle h2');
+  bar.textContent=title28(k)+' · '+(state.done?'유사문제 분석지':'유사문제 '+rows.length+'문항');
+  for(const b of frame.querySelectorAll('[data-act="source22"]'))b.textContent=isMock28(k)?'모의고사로':'기출로';
+  frame.querySelector('[data-act=next22]')?.remove();
+  const range=frame.querySelector('.range22');
+  if(range)range.remove();
+  const edit='<button data-act="edit28">번호 다시 선택</button>';
+  if(state.done){
+   frame.querySelector('.m18route [data-act=source22]').insertAdjacentHTML('beforebegin',edit);
+  }else{
+   const dock=frame.querySelector('.m18dock');
+   dock.insertAdjacentHTML('afterend','<div class="switch28">'+edit+'<button data-act="swap28">미응답 문제 바꾸기</button><span id="status28" role="status"></span></div>');
+   frame.querySelector('#status28').textContent=picked.hide?'이미 푼 문제 제외':'푼 문제 포함';
+   frame.querySelector('.edTitles11 span').textContent=title28(k);
+  }
+  decorate28()
+ }
+ function return28(){
+  const k=state.pick28.k;setLink('');
+  if(isMock28(k)){kind='paper';id=k[0];round=+k[1];show()}
+  else if(chem)openReview(k,'online');
+  else{chooseRound(k.slice(0,3));go('exam')}
+ }
+ function link28(k){
+  if(![...past28(),...mocks28()].includes(k))return false;
+  setLink('');
+  if(isMock28(k)){setLink('#mock-'+k[0]+'-'+k[1]);go(chem?9:'mock')}
+  else if(chem)openReview(k,'online');
+  else{chooseRound(k.slice(0,3));go('exam')}
+  pick28(k);return true
+ }
+
+
+ const skin28=document.createElement('style');skin28.textContent="/* Number selection and independent practice */\nhtml:has(#selector28[open]){overflow:hidden}\n#selector28{--ac28:#2155c2;--light28:#edf4ff;--line28:#d9e2ed;--ink28:#142d48;position:fixed;inset:0;width:min(720px,calc(100vw - 24px));max-width:100%;max-height:min(90vh,830px);max-height:min(94dvh,830px);color:var(--ink28);padding:22px 24px;border:0;box-shadow:0 20px 75px #05142b40;border-radius:16px;margin:auto;background:white;font:500 15px/1.45 Pre,system-ui,sans-serif;letter-spacing:-.025em;box-sizing:border-box}\n#selector28.chem28{--ac28:#98315b;--light28:#fdf1f5;--line28:#e8dce0;--ink28:#281e2c}\n#selector28[open]{display:flex;flex-direction:column;gap:14px}\n#selector28::backdrop{background:rgba(18,31,49,.47)}\n#selector28 *{box-sizing:border-box}\n#selector28 header,#selector28 footer,#selector28 .head28,#selector28 .tools28,#selector28 .tools28>div,#selector28 footer>div,#selector28 label{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}\n#selector28 header,#selector28 footer{position:static;box-shadow:none;background:none;border:0;padding:0;width:100%;margin:0;min-height:0;flex:none}\n#selector28 h2{font:800 22px/1.35 Pre,system-ui,sans-serif;color:var(--ink28);margin:0}\n#selector28 button,#selector28 select{margin:0;position:static;width:auto;max-width:100%;font:inherit;font-weight:650;letter-spacing:-.03em;line-height:1.2;background:white;box-shadow:none;border:1px solid var(--line28);border-radius:7px;color:var(--ink28);padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;transition:none;transform:none}\n#selector28 :focus-visible,.p28entry:focus-visible,#mock18 .ref28 button:focus-visible{outline:3px solid #127ca1;outline-offset:1px}\n#selector28 button:hover:enabled{border-color:var(--ac28);background:var(--light28)}\n#selector28 #form28{min-width:0;flex:1 1 auto;padding:10px 8px;font-size:16px}\n#selector28 .tabs28{display:flex;gap:3px;padding:3px;border-radius:8px;background:var(--light28)}\n#selector28 .tabs28 button{border:0;background:transparent;min-height:36px;padding:6px 16px}\n#selector28 .tabs28 button[aria-pressed=true]{background:white;color:var(--ac28);box-shadow:0 1px 4px #2631411c}\n#selector28 #close28,#selector28 #clear28{border-color:transparent;padding:6px;color:#596575}\n#selector28 #wrong28{color:var(--ac28)}\n#selector28 label{font-size:14px;font-weight:650;cursor:pointer;margin:0;min-height:32px;gap:6px}\n#selector28 input{accent-color:var(--ac28);height:18px;min-height:18px;width:18px;margin:0}\n#selector28 #numbers28{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;overflow:auto;min-height:0;overscroll-behavior:contain;padding:5px;margin:-5px;align-content:start}\n#selector28 #numbers28 button{display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:center;min-height:50px;width:100%;padding:5px 0;font-size:16px;font-variant-numeric:tabular-nums}\n#selector28 #numbers28 small{font-size:11px;font-weight:600;line-height:1.1;color:#616f7e}\n#selector28 #numbers28 [data-mark=wrong] small{color:#b23b1b;font-weight:800}\n#selector28 #numbers28 [data-mark=wrong]{background:#fff5ef;border-color:#f3c6b0}\n#selector28 #numbers28 [aria-pressed=true],#selector28 #numbers28 [aria-pressed=true]:hover,#selector28 #build28{background:var(--ac28);color:white;border-color:var(--ac28)}\n#selector28 #numbers28 [aria-pressed=true] small{color:white}\n#selector28 button:disabled,#mock18 [data-swap28]:disabled{opacity:.48;cursor:default}\n#selector28 #numbers28 button:disabled{background:#eef0f4}\n#selector28 footer{padding-top:13px;border-top:1px solid var(--line28)}\n#selector28 footer>div{margin-left:auto}\n#selector28 p{flex:1 1 170px;font-size:14px;line-height:1.45;margin:0;color:#485464;word-break:keep-all}\n#selector28 #build28{min-width:128px;min-height:45px;font-weight:750}\n#selector28 [hidden]{display:none!important}\n#mock18 .ref28,#mock18 .switch28{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--ed-ink);font-weight:700}\n#mock18 .switch28{justify-content:flex-start;margin:8px 0 14px}\n#mock18 #status28{font-size:13px;font-weight:500;color:#586a7e;margin-left:auto}\n#mock18 .ref28{padding-bottom:12px}\n#mock18 .ref28 button,#mock18 .switch28 button{min-height:38px;font-size:14px;padding:7px 11px}\n#mock18 .ref28 button{color:var(--ed-ink);background:var(--ed-lite);border-color:transparent}\n#mock18 button.p28entry,.grade14 button.p28entry,.tools19 button.p28entry,.term15 button.p28entry{background:#fff;font-weight:750;font-size:14px;letter-spacing:-.035em;min-height:41px;padding:8px 13px;white-space:nowrap;flex:none;width:auto;border-radius:8px}\n#mock18 button.p28entry{color:var(--ed-ink);border:1px solid var(--ed-ink)}\n.grade14 button.p28entry{background:#fcedf3;color:#92315d;border:1px solid #ebc6d5}\n.tools19 button.p28entry,.term15 button.p28entry{color:#204fb9;border:1px solid #ccdaf5;background:#edf3ff}\n.grade14.head19>.top28{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n.term15 button.p28entry{margin-left:auto;min-height:38px}\n@media(max-width:700px){\n #selector28{padding:15px;width:calc(100vw - 16px)}\n #selector28[open]{gap:10px}\n #selector28 #numbers28{grid-template-columns:repeat(6,minmax(0,1fr))}\n #selector28 #numbers28 button{min-height:46px}\n #selector28 .tools28{gap:3px}\n #selector28 .tabs28 button,#selector28 button{padding:7px 9px;font-size:14px}\n #selector28 #form28{font-size:14px}\n #selector28 p{flex-basis:100%;font-size:13px}\n #selector28 footer>div{width:100%}\n #selector28 #build28{flex:1}\n #selector28 h2{font-size:19px}\n #selector28 .head28{flex-wrap:nowrap}\n .grade14.head19>.top28{width:100%;flex-direction:row;justify-content:space-between}\n #mock18 .m18barTop .m18tabs{order:4;flex-basis:100%}\n #mock18 .m18barTop{gap:5px}\n #mock18 .m18barTop h1{font-size:clamp(17px,4.8vw,22px);margin-right:auto}\n #mock18 .m18barTop button.p28entry,.tools19 button.p28entry,.grade14 button.p28entry{padding:6px 9px;font-size:13px}\n #mock18 #m18level{font-size:14px;padding:6px}\n #mock18 .ref28{font-size:13px}\n #mock18 .ref28 button{font-size:13px;padding-inline:7px}\n}\n@media(max-width:460px){#selector28 #numbers28{grid-template-columns:repeat(5,minmax(0,1fr))}}\n@media(max-width:359px){#selector28 .head28{flex-wrap:wrap}#selector28 .tabs28{width:100%}#selector28 .tabs28 button{flex:1}}\n@media(max-height:520px) and (orientation:landscape){\n #selector28[open]{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(62px,1fr) auto;gap:6px 14px;padding:8px 15px;max-height:98dvh}\n #selector28 .head28{grid-area:1/1;flex-wrap:nowrap}\n #selector28 header{grid-area:1/2}\n #selector28 .tools28,#selector28 #numbers28,#selector28 footer{grid-column:1/-1}\n #selector28 footer{padding-top:5px}\n #selector28 footer>div{width:auto}#selector28 footer p{flex-basis:100px}\n #selector28 header h2{font-size:16px}\n #selector28 #numbers28{grid-template-columns:repeat(10,minmax(0,1fr))}\n}\n@media print{#selector28,#mock18 .ref28,#mock18 .switch28,.p28entry{display:none!important}}\n.sourcePrint28{display:block;margin:0 0 1.2mm;color:var(--ed-ink);font-size:9pt;line-height:1.4}\n";document.head.appendChild(skin28);
  function focusResult22(){
   const d=report(),groups=[...new Set(rows.map(q=>q.cell))].map(cell=>{
    const a=d.items.filter((q,i)=>rows[i].cell===cell),miss=a.filter(x=>x.status!=='right');
@@ -1374,7 +1665,7 @@ const mock18=(()=>{
   return '<section id="m18result"><div class="m18resulttitle"><h2>맞춤 시험지 · '+state.sequence+'회 분석지</h2></div>'+
   '<div class="m18score"><div class="m18ring" style="--rate:'+d.percent+'%"><b>'+d.percent+'%</b></div><div><strong>'+d.right+' / '+rows.length+' 정답</strong><span>오답 '+d.wrong+'　빈칸 '+d.blank+'</span></div></div>'+
   '<div class="m18route"><button class="m18primary" data-act="explain">문항별 해설</button>'+
-  (more22().length?'<button data-act="next22">같은 범위 더 풀기</button>':'')+
+  (!selected28()&&more22().length?'<button data-act="next22">같은 범위 더 풀기</button>':'')+
   '<button data-act="source22">누적 진단으로</button></div><div id="output17"></div>'+
   '<h3>영역별 사고 과정</h3><table class="m18areas"><thead><tr><th>복습 범위</th><th>정답 수</th><th>다시 풀 번호</th></tr></thead><tbody>'+
   groups.map(g=>'<tr><th scope="row">'+safe(g.cell)+'</th><td>'+g.right+' / '+g.n+'</td><td>'+(g.miss.map(q=>'<button data-jump="'+(q.n-1)+'">'+q.n+'번</button>').join('')||'모두 정답')+'</td></tr>').join('')+
@@ -1391,6 +1682,13 @@ const mock18=(()=>{
   }
   id=saved.code;state=saved;rows=state.ids.map(candidate22);
   meta={chem,level:levels18[id],mock:true,variant:true,focus22:true,label:'맞춤 유사문제',round:String(state.sequence),year:2026,count:rows.length,user:{name:db.student||'',date:db.date||''}};
+  if(selected28()){
+   const k=state.pick28.k,code=level28(k);
+   meta.level=code==='H'?'통합':levels18[code];
+   meta.label=isMock28(k)?'모의고사 유사문제':'기출 유사문제';
+   meta.year=isMock28(k)?2026:chem?+P[k].year.slice(0,4):2000+Number(k.slice(0,2));
+   meta.source28=title28(k)
+  }
   const skin=edition11.palette(meta);
   const cells=[...new Set(rows.map(q=>q.cell))];
   host.innerHTML='<div id="mock18" class="focus22" style="'+skin+'">'+
@@ -1404,12 +1702,12 @@ const mock18=(()=>{
    (state.done?'<button data-act="filter" aria-pressed="false">오답만</button><button data-act="expand">해설 펼치기</button>':'<button data-act="grid" data-open20>전체 답안 입력</button><button class="m18primary" data-act="submit">채점하고 분석지 보기</button>')+
    '</div><div class="m18rows">'+rows.map(question).join('')+'</div>'+
    '<div class="m18end"><button data-act="top">맨 위로</button>'+(state.done?'<button data-act="source22">누적 진단으로</button>':'<button class="m18primary" data-act="submit">채점하고 분석지 보기</button>')+'</div></section></div>';
-  wire22(true)
+  wire22(true);if(selected28())arrange28()
  }
 
  const rec=(k,n=round)=>db[id+n+'-'+k]??=empty();
  const setLink=hash=>{try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}};
- const tag=()=>focus22()?'맞춤 시험지 '+state.sequence+'회':subject+'대회 '+levels18[id]+' '+round+'회';
+ const tag=()=>selected28()?title28(state.pick28.k):focus22()?'맞춤 시험지 '+state.sequence+'회':subject+'대회 '+levels18[id]+' '+round+'회';
  const rate=(r,n)=>n?Math.round(r*100/n):0;
  const correct=(item,ans)=>item.answer===ans;
  const errors=()=>all.map((q,i)=>i).filter(i=>!correct(all[i],source.answers[i]));
@@ -1426,6 +1724,11 @@ const mock18=(()=>{
   node.className='edItem11 m18print';
   node.innerHTML='<div class="edPrompt11"><b>'+pad(i+1)+'</b><div>'+markup(q)+'</div></div>'+
    (answer?'<div class="edSolution11">'+solution(q)+'</div>':'<div class="edOptions11">'+q.options.map((o,j)=>'<div><b>'+icons[j]+'</b><span>'+rich(o)+'</span></div>').join('')+'</div><div class="edWork11"></div>');
+  if(selected28()){
+   const note=document.createElement('small');
+   note.className='sourcePrint28';note.textContent=(isMock28(state.pick28.k)?'모의고사 ':'기출 ')+state.pick28.nums[i]+'번 연계';
+   node.querySelector('.edPrompt11>div').prepend(note)
+  }
   return node
  }
  function history18(){
@@ -1437,7 +1740,7 @@ const mock18=(()=>{
   })
  }
  function grade18(points,wrong,blank){
-  if(focus22())return {score:(wrong+blank)+'문항',grade:'누적 복습',goal:wrong+blank?'틀린 문항 복습':'모두 정답'};
+  if(focus22())return {score:(wrong+blank)+'문항',grade:selected28()?'선택 복습':'누적 복습',goal:wrong+blank?'틀린 문항 복습':'모두 정답'};
   if(mode())return {score:(wrong+blank)+'문항',grade:kind==='retry'?'오답 복습':kind==='parallel'?'전체 복습':'추가 복습',goal:wrong+blank?'틀린 유형 다시 풀기':'다음 회차 도전'};
   const samples=chem?keys.filter(k=>P[k].level===id).map(k=>predictPrize8(k).cuts.map(x=>x*50/D.accepted15[k].filter(Boolean).length)):TERMS.map(t=>EST8.terms[t].cuts);
   const cuts=samples[0].map((_,j)=>Math.round(samples.reduce((s,x)=>s+x[j],0)/samples.length));
@@ -1456,7 +1759,7 @@ const mock18=(()=>{
   const right=items.length-missed.length,blank=items.filter(x=>x.status==='blank').length,wrong=missed.length-blank;
   const points=chem?3*right-wrong:(4*right-wrong)*25/items.length;
   for(const q of missed)tips[q.area]??=q.type+' 다시 풀기';
-  return {mock:true,variant:mode(),subject,title:focus22()?'맞춤 '+state.sequence+'회':'예상 '+round+'회'+(mode()?kind==='retry'?' 오답':kind==='parallel'?' 유사':' 추가 '+kind.slice(4):''),level:levels18[id],name:db.student||'',
+  return {mock:true,variant:mode(),subject,title:selected28()?(isMock28(state.pick28.k)?'모의 '+state.sequence+'회 유사':title28(state.pick28.k).split(' · ')[0]+' 유사'):focus22()?'맞춤 '+state.sequence+'회':'예상 '+round+'회'+(mode()?kind==='retry'?' 오답':kind==='parallel'?' 유사':' 추가 '+kind.slice(4):''),level:levels18[id],name:db.student||'',
    ...grade18(points,wrong,blank),percent:rate(right,items.length),blankCount:blank,history:mode()?[]:history18(),
    priority:missed.slice(0,3).map(q=>q.n),tips,items,right,wrong,blank}
  }
@@ -1521,7 +1824,7 @@ const mock18=(()=>{
    '<h3>난이도별 정답 수</h3><div class="m18hard">'+hard+'</div>'+goals20(d)+'</section>'
  }
 
- function grade20(){state.done=true;persist();show()}
+ function grade20(){state.done=true;history28();persist();show()}
  function answers20(){
   study20.open({title:tag()+' · '+meta.label,subject,rows:rows.map((q,i)=>({n:i+1,count:q.options.length,mine:state.answers[i]||0,key:q.answer})),
    save(values){
@@ -1600,7 +1903,7 @@ const mock18=(()=>{
   meta={chem,level:levels18[id],mock:true,variant:mode(),label:kind.startsWith('more')?'추가 유사문제':kind==='retry'?'오답 유사문제':mode()?'유사문제':'적중 예상 모의고사',round:String(round),year:2026,count:rows.length,user:{name:db.student||'',date:db.date||''}};
   const bar='<div class="m18barTop"><h1>적중 예상 모의고사</h1>'+
    (chem?'<select id="m18level" aria-label="과정">'+['G','A'].map(k=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+levels18[k]+'</option>').join('')+'</select>':'')+
-   '<div class="m18tabs" role="group" aria-label="모의고사 회차">'+bank[id].map((_,i)=>'<button data-round18="'+(i+1)+'" aria-pressed="'+(i+1===round)+'">'+(i+1)+'회'+(rec('paper',i+1).done?' ✓':'')+'</button>').join('')+'</div></div>';
+   '<div class="m18tabs" role="group" aria-label="모의고사 회차">'+bank[id].map((_,i)=>'<button data-round18="'+(i+1)+'" aria-pressed="'+(i+1===round)+'">'+(i+1)+'회'+(rec('paper',i+1).done?' ✓':'')+'</button>').join('')+'</div><button type="button" class="p28entry" data-act="pick28">유사문제</button></div>';
   const skin=edition11.palette(meta);
   const return20=state.parent20?'<button data-act="previous">이전 분석지</button>':mode()?'<button data-act="paper">원래 시험</button>':'';
   host.innerHTML='<div id="mock18" style="'+skin+'">'+bar+
@@ -1660,6 +1963,7 @@ const mock18=(()=>{
  function act(e){
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const f=b.dataset;
+  if(f.swap28!=null){swap28(+f.swap28);return}
   if(f.round18){round=Number(f.round18);kind='paper';show();return}
   if(f.print18){printBook(f.print18);return}
   if(f.jump!=null){jump(+f.jump);return}
@@ -1671,7 +1975,10 @@ const mock18=(()=>{
    persist();counter();return
   }
   switch(f.act){
-   case 'source22':back22();break;
+   case 'source22':selected28()?return28():back22();break;
+   case 'edit28':pick28(state.pick28.k,state.pick28);break;
+   case 'swap28':swap28(null);break;
+   case 'pick28':pick28(id+round);break;
    case 'prior22':focusKey22=state.previous;show22();break;
    case 'next22':open22(id,more22(),state.origin,state.sequence+1,[...state.used,...state.ids],focusKey22);break;
    case 'paper':case 'parallel':case 'retry':kind=f.act;show();break;
@@ -1710,7 +2017,7 @@ const mock18=(()=>{
   id=m&&bank[m[1]]?m[1]:bank[preferred]?preferred:Object.keys(bank)[0];
   round=m?+m[2]:1;kind=m?.[3]||'paper';show()
  }
- return {mount,makeRow,report,mount22}
+ return {mount,makeRow,report,mount22,pick28,legacy28,link28}
 })();
 
 const edition11=(()=>{
@@ -1731,6 +2038,7 @@ const edition11=(()=>{
  }
  const pad=n=>String(n).padStart(2,'0');
  function nature(m){
+ if(m.source28)return {year:m.label,round:m.round==='0'?'통합':m.round+(m.chem&&m.label.startsWith('기출')?'차':'회'),subject:m.chem?'화학대회':'물리대회',series:m.chem?'KMChC':'TPL',line:m.source28};
   if(m.mock)return {year:m.label,round:m.round+'회',subject:m.chem?'화학대회':'물리대회',series:m.chem?'KMChC':'TPL',line:m.label+' 제'+m.round+'회'};
   const mixed=m.round==='mix',year= mixed?'오답·복습':m.year+'년',round=mixed?'모아 풀기':m.round==='0'?'통합':m.round+(m.chem?'차':'회');
   const subject=m.chem?'화학대회':'물리대회',series=m.chem?'KMChC':'TPL';
@@ -1745,7 +2053,7 @@ const edition11=(()=>{
   const a=nature(m);
   return `<div class="edFace11 edGrid11"><div class="edPanel11"><div class="edCap11">안쌤의 친절한 ${a.subject} 교실</div>
   <div class="edCenter11"><div class="edEmblem11"><svg viewBox="21 0 53 53" role="img" aria-label="안쌤" style="background:white;border-radius:50%;overflow:hidden"><image href="assets/art/580d1875ff9262eb.png" width="366" height="53"/></svg></div>
-  <div class="edTitles11"><span>${m.mock?a.subject:a.year} · ${m.level}</span><strong>${m.mock?(key?'정답과 해설':m.label):a.subject+' '+(key?'정답과 해설':'유사시험지')}</strong></div>
+  <div class="edTitles11"><span>${m.source28||((m.mock?a.subject:a.year)+' · '+m.level)}</span><strong>${m.mock?(key?'정답과 해설':m.label):a.subject+' '+(key?'정답과 해설':'유사시험지')}</strong></div>
   <div class="edSeal11" data-round="${m.round}">${a.round}</div></div>
   <div class="edCount11"><strong>${m.count}문항</strong><span>${m.mock&&key?m.label+' · 풀이 과정':key?'풀이 과정과 정답 확인':m.mock?'안쌤 실전 연습':'기출 유형 실전 연습'}</span><b>${a.series}</b></div>
   <div class="edPersonal11"><span>이름</span><i></i><span>날짜</span><i></i></div></div></div>`
@@ -1796,7 +2104,7 @@ const edition11=(()=>{
   let area,pp=0,folio;
   function next(){
    const p=page('edLeaf11');pp++;
-   p.innerHTML=`<div class="edTop11 edGrid11"><b>${a.subject} ${key?'정답과 해설':m.mock?m.label:'유사시험지'}</b><span>${a.line}　·　${m.level}</span></div><div class="edBody11"></div><div class="edFoot11"><span><img src="assets/art/580d1875ff9262eb.png" alt="안쌤 영재교육연구소" style="width:auto;height:4.3mm;vertical-align:middle"></span><i></i><b>${pad(pp)}</b></div>`;
+   p.innerHTML=`<div class="edTop11 edGrid11"><b>${a.subject} ${key?'정답과 해설':m.mock?m.label:'유사시험지'}</b><span>${m.source28||a.line+'　·　'+m.level}</span></div><div class="edBody11"></div><div class="edFoot11"><span><img src="assets/art/580d1875ff9262eb.png" alt="안쌤 영재교육연구소" style="width:auto;height:4.3mm;vertical-align:middle"></span><i></i><b>${pad(pp)}</b></div>`;
    area=p.querySelector('.edBody11');folio=p.querySelector('.edFoot11 i')
   }
   function rowNode(r,i){
@@ -1856,7 +2164,7 @@ function rowsDrill20(t){
 }
 function finishDrill20(t){
  if(st().test!==t||t.submitted)return;
- t.submitted=true;
+ t.submitted=true;mock18.legacy28(t);
  for(const id of t.ids){
   const h=mem(id);
   h.drillWrong=t.answers[id]!==DRILLS5[id][2];
@@ -1971,13 +2279,13 @@ function practice(){
  const back20=!t.submitted&&t.trail20?.length?'<button type="button" id="priorDrill20">원래 결과로</button>':'';
  root.innerHTML=courseHead('유사 시험지',open20+'<details class="more15"><summary>'+(t.submitted?'시험지 인쇄':'인쇄')+'</summary><div>'+btn('문제 인쇄','print')+btn('해설 인쇄','printkey')+'</div></details>')+
  (t.submitted?'<div id="drillReport20"></div>':'')+
- '<div class="bar5 noprint practiceRound5">'+back20+'<select id="drillTerm5" aria-label="유사문제 회차">'+(mixed?'<option value="">여러 회차 복습</option>':'')+TERMS.map(k=>'<option value="'+k+'" '+(k===term?'selected':'')+'>'+termTitle(k)+' · '+rowsFor(k).length+'문항</option>').join('')+'</select>'+btn('이 회차 전체','allpr','',mixed)+button5('allmiss','모든 회차 오답')+'</div>'+
+ '<div class="bar5 noprint practiceRound5">'+back20+'<select id="drillTerm5" aria-label="유사문제 회차">'+(mixed?'<option value="">여러 회차 복습</option>':'')+TERMS.map(k=>'<option value="'+k+'" '+(k===term?'selected':'')+'>'+termTitle(k)+' · '+rowsFor(k).length+'문항</option>').join('')+'</select>'+btn('번호 선택','pick28:'+term,'p28entry',mixed)+button5('allmiss','모든 회차 오답')+'</div>'+
  '<section class="sheet"><h1>유사시험지<span class="onkey"> · 정답과 해설</span></h1><p class="muted">안쌤의 친절한 물리대회 교실 &nbsp; | &nbsp; '+title+' '+levelName()+' · 자체 연습 '+t.ids.length+'문항</p>'+
  '<div class="between noprint"><span><strong>'+(t.submitted?'문항별 풀이':'답안')+'</strong>　<span id="progress">'+(t.submitted?(t.ids.length-miss.length)+' / '+t.ids.length+'문항 정답':Object.keys(t.answers).length+' / '+t.ids.length+'문항 입력')+'</span></span>'+btn(t.submitted?'전체 접기':'전체 해설','reveal')+'</div>'+
  t.ids.map((n,i)=>{const r={drill:DRILLS5[n]},[stem,opts,ans]=r.drill;return '<article class="qq"><div class="between noprint"><small>'+fmt(indexBook[n])+' 연습</small>'+(t.submitted?tag(t.answers[n]===ans?'정답':t.answers[n]==null?'미응답':'오답',t.answers[n]===ans):'')+'</div><h3><b>'+seq(i+1)+'</b><span>'+formula(stem)+'</span></h3><div class="opts">'+opts.map((o,j)=>'<label class="'+(t.submitted?(ans===j?'good':t.answers[n]===j?'bad':''):'')+'"><input type="radio" data-ans="'+n+'" name="ans'+n+'" value="'+j+'" '+(t.answers[n]===j?'checked':'')+' '+(t.submitted?'disabled':'')+'><span>'+numbers[j]+'　'+formula(o)+'</span></label>').join('')+'</div><details '+(t.submitted?'open':'')+'><summary>'+(t.submitted?(i+1)+'번 정답·해설　'+(t.answers[n]==null?'미응답':'내 답 '+numbers[t.answers[n]]):'정답·해설')+'</summary>'+solution(r)+'</details></article>'}).join('')+
  '<div class="actions noprint">'+(t.submitted?btn('오답만 다시 풀기','retry','primary',!miss.length)+button5('repeat','같은 문항 다시 풀기')+btn('오답 노트','notes'):btn('채점하고 분석지 보기','submit','primary wide'))+'</div></section>';
  edition11.attach(root.querySelector('.sheet'),{count:t.ids.length,year:mixed?null:'20'+term.slice(0,2),round:mixed?'mix':term[2],level:levelName(),user:t,save});
- $('drillTerm5').onchange=e=>{const v=e.target.value;e.target.value=term;if(v)start(rowsFor(v).map(x=>x.id))};
+ $('drillTerm5').onchange=e=>{const v=e.target.value;e.target.value=term;if(v)mock18.pick28(v+SCOPE)};
  root.querySelector('[data-study=allmiss]').onclick=()=>{const ids=BOOK[level].filter(x=>isWrong(x)||mem(x.id).drillWrong).map(x=>x.id);if(ids.length)start(ids);else alert('아직 오답이 없어.')};
  if(t.submitted)resultDrill20(t,miss);
  else{
@@ -2147,7 +2455,7 @@ function guideP11(){
  button.onclick=()=>{const show=area.hidden;area.hidden=!show;button.setAttribute('aria-expanded',String(show));button.textContent=show?'공부 순서 접기 −':'공부 순서 보기 ＋'};
  sec.querySelector('#first11').onclick=()=>{const x=indexBook[early?'262a11':'262b12'];goConcept5(x.pattern,null,x.id)};
  sec.querySelector('#exam11').onclick=()=>{chooseRound(round);go('exam')};
- sec.querySelector('#drill11').onclick=()=>start(rows.map(x=>x.id));
+ sec.querySelector('#drill11').onclick=()=>mock18.pick28(round+SCOPE);
  if(location.hash==='#guide11'&&!window.seenGuide11){window.seenGuide11=true;button.click();requestAnimationFrame(()=>sec.scrollIntoView({block:'start'}))}
 }
 
@@ -2374,6 +2682,7 @@ document.addEventListener('click',ev=>{
  const [act,sval]=el.dataset.do.split(':'),n=+sval,s=st(),t=s.test;
  if(act==='answers'||label[act]||['quick','report','trends14','lessons14'].includes(act)){go(act);return}
  switch(act){
+ case 'pick28':mock18.pick28((sval||getRound())+SCOPE);break;
  case 'level':setLevel(sval);break;
  case 'zoom':el.textContent=$('pic').classList.toggle('big')?'원래 크기':'확대';break;
 
@@ -2466,7 +2775,7 @@ function paintFound(){
  (batch.length?TERMS.map(k=>{
  const rows=batch.filter(x=>x.term===k);
  if(!rows.length)return '';
- return '<div class="term15"><h2>'+termTitle(k)+' <small>'+rows.length+'문항</small></h2><details class="listTools15" name="bank15"><summary>회차 도구</summary><div>'+
+ return '<div class="term15"><h2>'+termTitle(k)+' <small>'+rows.length+'문항</small></h2>'+btn('유사문제','pick28:'+k,'p28entry')+'<details class="listTools15" name="bank15"><summary>회차 도구</summary><div>'+
  (batch.length===rows.length?'':arc(rows.length===rowsFor(k).length?'이 회차 풀기':'선택 문항 풀기','take:'+k))+
  btn('전체 답안 입력','sheetMode:'+k)+printBtn4(k)+'</div></details></div>'+
  rows.map(x=>'<div class="entry entry15">'+arc('<b>'+seq(x.n)+'</b><strong>'+escapeText(x.title)+'<small>'+x.topic+' · '+escapeText(x.pattern)+(flag(x)==='미응답'?'':' · '+flag(x))+(record()[x.id]?.wrote?' · 필기':'')+'</small></strong>','open:'+x.id,'entryQ15')+arc('강의','solve:'+x.id,'solve15','aria-label="'+fmt(x)+' 손글씨 풀이"')+'</div>').join('')
@@ -3031,11 +3340,11 @@ const paperIcon4='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24
 const printBtn4=(t='')=>btn(paperIcon4+'시험지 인쇄','roundPrint:'+t,'printEntry');
 
 function examTop4(allMode){
- const extra=btn('이 회차 유사문제','drillround15')+btn('답안 초기화','clearPaper');
+ const extra=btn('답안 초기화','clearPaper');
  const back=allMode?btn('문제로 돌아가기','exam'):btn('전체 답안 입력','sheetMode','primary');
  const recent=result6(getRound()).n?btn('지난 분석지','report'):'';
  return '<div class="topic15 head19"><h1>'+(allMode?'전체 답안 입력':'기출 문제 학습')+'</h1>'+roundSelect4('roundExam',getRound())+'</div>'+
- '<div class="tools19">'+back+recent+'<details class="listTools15"><summary>더보기</summary><div>'+printBtn4()+extra+'</div></details></div>'
+ '<div class="tools19">'+back+btn('유사문제','drillround15','p28entry')+recent+'<details class="listTools15"><summary>더보기</summary><div>'+printBtn4()+extra+'</div></details></div>'
 }
 function setupSheet19(){
  const c=$('manual19'),pane=$('manualPane19');
@@ -3209,7 +3518,7 @@ function printing(){
  let active=true,loaded=false,fail=false;
  const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
  root.innerHTML='<div class="paperMenu"><div class="deskrow"><label for="printRound">시험지 인쇄</label>'+roundSelect4('printRound',t)+
- '<div class="desktools">'+btn('전체 답안 입력','sheetMode')+btn('돌아가기','backPrint')+'</div></div>'+
+ '<div class="desktools">'+btn('전체 답안 입력','sheetMode')+btn('유사문제','pick28:'+t,'p28entry')+btn('돌아가기','backPrint')+'</div></div>'+
  '<div class="printControls"><select id="paperSet" aria-label="인쇄 범위"><option value="both">시험지 + 빈 답안지</option><option value="test">시험지만</option><option value="empty">빈 답안지만</option><option value="key">정답표만</option></select>'+
  '<button id="runPrint" class="primary" disabled>'+paperIcon4+'인쇄 / PDF 저장</button><a id="paperFile">학회 원본 시험지 ↗</a></div>'+
  '<p role="status" id="printState"></p></div><div class="paperRack"><div id="originals4"></div><div id="response4"></div></div>';
@@ -3240,7 +3549,7 @@ function printing(){
 }
 function initView4(){
  if(view==='exam'||view==='sheetMode'){
-  root.querySelector('[data-do=drillround15]').onclick=()=>start(rowsFor().map(x=>x.id))
+  root.querySelector('[data-do=drillround15]').onclick=()=>mock18.pick28(getRound()+SCOPE)
  }
 }
 function typeFold4(){
@@ -3420,6 +3729,7 @@ function bindGreeting8(face26){
 
 migrate();preserve6();
 function land10(){
+ if(location.hash.startsWith('#similar-')&&mock18.link28(location.hash.slice(9)))return;
  if(/^#mock(?:-|$)/.test(location.hash)){go('mock');return}
  if(location.hash==='#force'){
   go('dictionary');
