@@ -149,7 +149,7 @@ function home(){
  const cards=[['exam','기출 문제 학습','6회분','문제 풀이 · 채점과 해설'],['lessons14','기출 강의',BOOK[level].length+'문항','3D와 손글씨 풀이'],['lab','개념 교실',lessons5().length+'유형','원리와 확인 퀴즈']];
  root.insertAdjacentHTML('beforeend','<div class="shelf14"><div class="chembooks">'+cards.map(([key,title,count,hint],i)=>
   '<button type="button" data-go="'+key+'" class="chembook col'+i+'"><span class="bookcover"><span class="edition">0'+(i+1)+'　·　'+count+'</span><strong>'+title+'</strong>'+art14(i)+'<span class="strap">'+hint+'<b aria-hidden="true">↗</b></span></span></button>').join('')+'</div>'+
-  '<div class="links14"><button data-go="mock">적중 예상 모의고사 · 4회</button><i></i><button data-do="pick28">유사문제</button><i></i><button data-go="notes">오답 노트</button><i></i><button data-go="trends14">출제 경향</button></div>'+
+  '<div class="links14"><button data-go="mock">적중 예상 모의고사 · 4회</button><i></i><button data-do="pick28">유사문제 · 문항당 5개</button><i></i><button data-go="notes">오답 노트</button><i></i><button data-go="trends14">출제 경향</button></div>'+
   '<button id="greeting" hidden></button><p id="helloCaption" hidden></p></div>');
  const face26=greetArt26(hero);
  if(CAST.hello)bindGreeting8(face26)
